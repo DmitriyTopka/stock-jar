@@ -13,16 +13,18 @@ export function middleware(req: NextRequest) {
     req.headers.get("cf-ipcountry") ??
     "";
 
-  // Link-preview crawlers (X, Telegram, Slack, Discord, iMessage, Facebook)
-  // often fetch from US servers. They only read the title and the preview
-  // image and never trade, so they get the page; people in the US do not.
-  const ua = req.headers.get("user-agent") ?? "";
-  const previewBot = /Twitterbot|TelegramBot|Slackbot|Discordbot|facebookexternalhit|LinkedInBot|WhatsApp|Applebot/i.test(ua);
-  const previewAsset = /\/opengraph-image/.test(req.nextUrl.pathname);
+  // Link-preview crawlers (X, Telegram, Slack...) often fetch from US servers.
+  // Nobody in the US gets the app, whatever their User-Agent says: they get the
+  // /unavailable page. Only the static preview images pass, and for a jar link
+  // the /unavailable page carries that jar's preview tags, so a link pasted in
+  // X still shows its card without serving the app to anyone.
+  const previewAsset = /^\/jar(\/\d{1,9})?\/opengraph-image$/.test(req.nextUrl.pathname);
 
-  if (BLOCKED.has(country.toUpperCase()) && !previewBot && !previewAsset) {
+  if (BLOCKED.has(country.toUpperCase()) && !previewAsset) {
     const url = req.nextUrl.clone();
+    const jar = /^\/jar\/(\d{1,9})$/.exec(req.nextUrl.pathname)?.[1];
     url.pathname = "/unavailable";
+    url.search = jar ? `?jar=${jar}` : "";
     return NextResponse.rewrite(url);
   }
   // The Stock Jar deployment (NEXT_PUBLIC_SITE=jar) is its own site: its front
