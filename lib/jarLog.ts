@@ -42,14 +42,20 @@ async function rpc<T>(method: string, params: unknown[]): Promise<T> {
 }
 
 const MIN_SPLIT = 2_000n;
-const MAX_CALLS = 400; // hard ceiling on eth_getLogs calls per page load
+const MAX_CALLS = 400; // hard ceiling on eth_getLogs calls for the live part of a page load
+const MAX_CALLS_PER_SETTLED = 8; // a cache miss on one past window may cost at most this many
 const DAY = 86_400;
 const MAX_ENTRIES = 1_000;
 const MAX_TEXT = 280;
 
 // Only a "range or result too large" refusal is worth splitting. Rate limits
 // and network errors would just multiply into more requests.
-const TOO_BIG = /range|too many|limit exceeded|exceed|10000|response size|query returned more/i;
+const RATE = /rate|429|too many requests|throttl/i;
+const TOO_BIG = /block range|range is too|exceed maximum block range|query returned more|response size|too many (logs|results)|10000 results/i;
+const isTooBig = (e: unknown) => {
+  const m = String((e as Error)?.message ?? "");
+  return !RATE.test(m) && TOO_BIG.test(m);
+};
 
 type Budget = { calls: number };
 
@@ -63,7 +69,7 @@ async function windowLogs(id: string, start: bigint, end: bigint, budget: Budget
       toBlock: "0x" + end.toString(16),
     }]);
   } catch (e) {
-    if (end - start < MIN_SPLIT || !TOO_BIG.test(String((e as Error)?.message))) throw e;
+    if (end - start < MIN_SPLIT || !isTooBig(e)) throw e;
     const mid = start + (end - start) / 2n;
     return [...(await windowLogs(id, start, mid, budget)), ...(await windowLogs(id, mid + 1n, end, budget))];
   }
@@ -72,7 +78,7 @@ async function windowLogs(id: string, start: bigint, end: bigint, budget: Budget
 // Settled windows are cached for a day, not forever, so the cache cannot grow
 // without bound however many jars get created.
 const settledWindow = unstable_cache(
-  async (id: string, start: string) => windowLogs(id, BigInt(start), BigInt(start) + WINDOW - 1n, { calls: 0 }),
+  async (id: string, start: string) => windowLogs(id, BigInt(start), BigInt(start) + WINDOW - 1n, { calls: MAX_CALLS - MAX_CALLS_PER_SETTLED }),
   ["stockjar-window-v3", JAR_ADDRESS],
   { revalidate: DAY },
 );
