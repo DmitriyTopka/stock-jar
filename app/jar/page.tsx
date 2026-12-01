@@ -61,7 +61,8 @@ export default function NewJar() {
 
   return (
     <main style={wrap}>
-      <a href="/" style={back}>← back to the shop</a>
+      {/* On the standalone Stock Jar site "/" is this page, so the shop link goes to Gift a Share. */}
+      <a href={process.env.NEXT_PUBLIC_SITE === "jar" ? "https://stockgift-pi.vercel.app" : "/"} style={back}>← back to the shop</a>
       <h1 style={{ fontSize: 32, margin: "16px 0 8px" }}>Start a Stock Jar</h1>
       <p style={lead}>
         One link, many people, one real share for someone you love. Friends and family each put in a
