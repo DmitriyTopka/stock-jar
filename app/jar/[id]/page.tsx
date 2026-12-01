@@ -142,6 +142,21 @@ export default function JarPage() {
   if (!jar) return <main style={wrap}><p style={lead}>Loading the jar…</p></main>;
 
   const stock = stockByAddress(jar.token);
+  // The contract accepts any token, so anyone could dress up a jar with a
+  // look-alike coin. We only offer to put money into jars of stocks on our
+  // own shelf, whose address and 8 decimals we checked against Base.
+  if (!stock) {
+    return (
+      <main style={wrap}>
+        <h1 style={{ fontSize: 28 }}>Not a stock we recognise</h1>
+        <p style={lead}>
+          This jar holds a token at {jar.token} that is not one of the Coinbase tokenized stocks we list.
+          It may be a look-alike. Do not put anything in it.
+        </p>
+        <a href="/jar" style={backLink}>Start a jar with a real stock</a>
+      </main>
+    );
+  }
   const owners = new Map<string, bigint>();
   for (const e of entries) owners.set(e.who.toLowerCase(), (owners.get(e.who.toLowerCase()) ?? 0n) + e.amount);
   const state = STATE[jar.state];
