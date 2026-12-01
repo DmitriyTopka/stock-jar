@@ -135,8 +135,11 @@ export default function JarPage() {
     if (!r.ok) throw new Error(q.error ?? "No route for this amount right now.");
     const before = balance;
     setStep("Buying the share…");
+    // No dataRaw on purpose: Coinbase Wallet declares the dataSuffix capability
+    // but the jar's first real purchase (tx 0x1bd6ab1d...91d5) landed without
+    // the suffix. A plain transaction with the suffix already in data keeps it.
     await wait(await attributed.sendRaw({
-      to: q.tx.to, data: q.tx.data, dataRaw: q.dataRaw, value: BigInt(q.tx.value ?? "0"),
+      to: q.tx.to, data: q.tx.data, value: BigInt(q.tx.value ?? "0"),
     }));
     const after = (await pub.readContract({ address: jar.token, abi: ERC20_ABI, functionName: "balanceOf", args: [address] })) as bigint;
     const got = after - before;
