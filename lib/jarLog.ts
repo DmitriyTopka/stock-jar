@@ -42,10 +42,19 @@ async function rpc<T>(method: string, params: unknown[]): Promise<T> {
 }
 
 const MIN_SPLIT = 2_000n;
+const MAX_CALLS = 400; // hard ceiling on eth_getLogs calls per page load
+const DAY = 86_400;
 const MAX_ENTRIES = 1_000;
 const MAX_TEXT = 280;
 
-async function windowLogs(id: string, start: bigint, end: bigint): Promise<RawLog[]> {
+// Only a "range or result too large" refusal is worth splitting. Rate limits
+// and network errors would just multiply into more requests.
+const TOO_BIG = /range|too many|limit exceeded|exceed|10000|response size|query returned more/i;
+
+type Budget = { calls: number };
+
+async function windowLogs(id: string, start: bigint, end: bigint, budget: Budget): Promise<RawLog[]> {
+  if (++budget.calls > MAX_CALLS) throw new Error("Jar history is too large to read right now.");
   try {
     return await rpc<RawLog[]>("eth_getLogs", [{
       address: JAR_ADDRESS,
@@ -54,16 +63,18 @@ async function windowLogs(id: string, start: bigint, end: bigint): Promise<RawLo
       toBlock: "0x" + end.toString(16),
     }]);
   } catch (e) {
-    if (end - start < MIN_SPLIT) throw e;
+    if (end - start < MIN_SPLIT || !TOO_BIG.test(String((e as Error)?.message))) throw e;
     const mid = start + (end - start) / 2n;
-    return [...(await windowLogs(id, start, mid)), ...(await windowLogs(id, mid + 1n, end))];
+    return [...(await windowLogs(id, start, mid, budget)), ...(await windowLogs(id, mid + 1n, end, budget))];
   }
 }
 
+// Settled windows are cached for a day, not forever, so the cache cannot grow
+// without bound however many jars get created.
 const settledWindow = unstable_cache(
-  async (id: string, start: string) => windowLogs(id, BigInt(start), BigInt(start) + WINDOW - 1n),
-  ["stockjar-window-v2", JAR_ADDRESS],
-  { revalidate: false },
+  async (id: string, start: string) => windowLogs(id, BigInt(start), BigInt(start) + WINDOW - 1n, { calls: 0 }),
+  ["stockjar-window-v3", JAR_ADDRESS],
+  { revalidate: DAY },
 );
 
 async function allLogs(id: string): Promise<RawLog[]> {
@@ -71,6 +82,7 @@ async function allLogs(id: string): Promise<RawLog[]> {
   const starts: bigint[] = [];
   for (let s = JAR_FROM_BLOCK; s <= head; s += WINDOW) starts.push(s);
 
+  const budget: Budget = { calls: 0 };
   const out: RawLog[][] = new Array(starts.length);
   let next = 0;
   async function worker() {
@@ -78,7 +90,7 @@ async function allLogs(id: string): Promise<RawLog[]> {
       const i = next++;
       const s = starts[i];
       const end = s + WINDOW - 1n;
-      out[i] = end + SETTLED < head ? await settledWindow(id, s.toString()) : await windowLogs(id, s, head);
+      out[i] = end + SETTLED < head ? await settledWindow(id, s.toString()) : await windowLogs(id, s, head, budget);
     }
   }
   await Promise.all(Array.from({ length: 6 }, worker));
@@ -88,11 +100,12 @@ async function allLogs(id: string): Promise<RawLog[]> {
 export type JarLog = {
   title: string | null;
   entries: { who: string; amount: string; note: string; block: string }[];
+  owners: { who: string; amount: string }[];
   refunded: string[];
 };
 
 export async function jarLog(id: bigint): Promise<JarLog> {
-  const res: JarLog = { title: null, entries: [], refunded: [] };
+  const res: JarLog = { title: null, entries: [], owners: [], refunded: [] };
   // Jars are numbered from 1. Skip the scan for ids that do not exist yet, so
   // nobody can make the server scan the chain for made-up jars.
   const count = BigInt(await rpc<Hex>("eth_call", [{ to: JAR_ADDRESS, data: toFunctionSelector("jarCount()") }, "latest"]));
@@ -113,7 +126,12 @@ export async function jarLog(id: bigint): Promise<JarLog> {
     });
     if (ev.eventName === "Refunded") res.refunded.push((a.contributor as string).toLowerCase());
   }
-  // Newest first, and never more than the page can sensibly show.
+  // Totals per person over every contribution, so refunds never depend on the
+  // capped list below.
+  const sum = new Map<string, bigint>();
+  for (const e of res.entries) sum.set(e.who.toLowerCase(), (sum.get(e.who.toLowerCase()) ?? 0n) + BigInt(e.amount));
+  res.owners = [...sum].map(([who, amount]) => ({ who, amount: amount.toString() }));
+  // The visible list: newest first, and never more than the page can show.
   res.entries = res.entries.reverse().slice(0, MAX_ENTRIES);
   return res;
 }

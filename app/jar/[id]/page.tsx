@@ -34,6 +34,10 @@ export default function JarPage() {
   const [title, setTitle] = useState("");
   const [entries, setEntries] = useState<Entry[]>([]);
   const [refunded, setRefunded] = useState<Set<string>>(new Set());
+  // Totals per person over every contribution. On mainnet the server sends
+  // them separately, because the visible list is capped and must not decide
+  // who still has a part to get back.
+  const [totals, setTotals] = useState<Map<string, bigint> | null>(null);
   const [now, setNow] = useState<bigint>(0n);
   const [eligible, setEligible] = useState(true);
   const [mine, setMine] = useState(0n);
@@ -81,6 +85,7 @@ export default function JarPage() {
         who: e.who as `0x${string}`, amount: BigInt(e.amount), note: e.note, block: BigInt(e.block),
       })));
       setRefunded(new Set(h.refunded as string[]));
+      setTotals(new Map((h.owners as { who: string; amount: string }[]).map((o) => [o.who.toLowerCase(), BigInt(o.amount)])));
     }
     setEligible((await pub.readContract({ address: JAR_ADDRESS, abi: JAR_ABI, functionName: "isEligible", args: [id, j.recipient] })) as boolean);
 
@@ -170,8 +175,8 @@ export default function JarPage() {
       </main>
     );
   }
-  const owners = new Map<string, bigint>();
-  for (const e of entries) owners.set(e.who.toLowerCase(), (owners.get(e.who.toLowerCase()) ?? 0n) + e.amount);
+  const owners = new Map<string, bigint>(totals ?? []);
+  if (!totals) for (const e of entries) owners.set(e.who.toLowerCase(), (owners.get(e.who.toLowerCase()) ?? 0n) + e.amount);
   const state = STATE[jar.state];
   const isRecipient = address?.toLowerCase() === jar.recipient.toLowerCase();
   const beforeUnlock = now < jar.unlockAt;
