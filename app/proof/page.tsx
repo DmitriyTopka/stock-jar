@@ -45,8 +45,7 @@ export default async function Proof() {
 
   return (
     <main style={wrap}>
-      <a href="/jar" style={muted}>← Stock Jar</a>
-      <h1 style={{ fontSize: 32, margin: "16px 0 8px" }}>Proof</h1>
+      <h1 style={{ fontSize: 32, margin: "0 0 8px" }}>Proof</h1>
       <p style={lead}>Everything on this page is read from Base mainnet when you load it. Test jars are shown but never counted.</p>
 
       <section style={card}>
@@ -107,7 +106,7 @@ function Stat({ big, small }: { big: string; small: string }) {
   return <div><div style={{ fontSize: 24, fontWeight: 600 }}>{big}</div><div style={{ color: "var(--muted)", fontSize: 13 }}>{small}</div></div>;
 }
 
-const wrap: React.CSSProperties = { maxWidth: 720, margin: "0 auto", padding: "40px 16px 80px" };
+const wrap: React.CSSProperties = { maxWidth: 720, margin: "0 auto", padding: "28px 16px 56px" };
 const muted: React.CSSProperties = { color: "var(--muted)" };
 const lead: React.CSSProperties = { color: "var(--muted)", fontSize: 16, lineHeight: 1.6, margin: "0 0 24px" };
 const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 16, padding: 20, background: "var(--card)", marginBottom: 20 };

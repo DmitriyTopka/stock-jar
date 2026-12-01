@@ -220,7 +220,6 @@ export default function JarPage() {
 
   return (
     <main style={wrap}>
-      <a href="/jar" style={backLink}>Start your own jar</a>
       {isTest && (
         <p style={{ ...small, color: "#fbbf24", margin: "12px 0 0" }}>
           Test jar: the builder made it to check the live path. It is not counted as real use.
@@ -385,7 +384,7 @@ function Stat({ big, small: s }: { big: string; small: string }) {
   return <div><div style={{ fontSize: 22, fontWeight: 600 }}>{big}</div><div style={{ color: "var(--muted)", fontSize: 13 }}>{s}</div></div>;
 }
 
-const wrap: React.CSSProperties = { maxWidth: 620, margin: "0 auto", padding: "40px 16px 80px" };
+const wrap: React.CSSProperties = { maxWidth: 620, margin: "0 auto", padding: "28px 16px 56px" };
 const backLink: React.CSSProperties = { color: "var(--muted)", fontSize: 14 };
 const lead: React.CSSProperties = { color: "var(--muted)", fontSize: 16, lineHeight: 1.6 };
 const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 16, padding: 20, background: "var(--card)", marginBottom: 24 };

@@ -70,7 +70,6 @@ export default function NewJar() {
 
   return (
     <main style={wrap}>
-      <a href="/shop" style={back}>Buy a single share instead →</a>
       <div style={{ display: "flex", gap: 20, alignItems: "center", margin: "16px 0 8px", flexWrap: "wrap" }}>
         <JarArt bands={[{ amount: 3 }, { amount: 2 }, { amount: 2 }, { amount: 1 }]} state="collecting" size={96} />
         <h1 style={{ fontSize: 34, margin: 0, flex: "1 1 260px", lineHeight: 1.15 }}>Chip in on real stock, together.</h1>
@@ -155,12 +154,21 @@ export default function NewJar() {
         </div>
       )}
       {err && <p style={errStyle}>{err}</p>}
+
+      <section style={{ marginTop: 48 }}>
+        <h2 style={{ fontSize: 20, margin: "0 0 12px" }}>Questions people ask</h2>
+        {FAQ.map(([q, a]) => (
+          <details key={q} style={faq}>
+            <summary style={{ cursor: "pointer", fontWeight: 600 }}>{q}</summary>
+            <p style={{ ...small, margin: "10px 0 0" }}>{a}</p>
+          </details>
+        ))}
+      </section>
     </main>
   );
 }
 
-const wrap: React.CSSProperties = { maxWidth: 620, margin: "0 auto", padding: "48px 16px 80px" };
-const back: React.CSSProperties = { color: "var(--muted)", fontSize: 14, textDecoration: "none" };
+const wrap: React.CSSProperties = { maxWidth: 620, margin: "0 auto", padding: "28px 16px 56px" };
 const lead: React.CSSProperties = { color: "var(--muted)", margin: "0 0 32px", fontSize: 16, lineHeight: 1.6 };
 const warn: React.CSSProperties = { color: "#fbbf24", fontSize: 15 };
 const btn: React.CSSProperties = { background: "var(--blue)", color: "#fff", border: "none", borderRadius: 12, padding: "14px 22px", fontSize: 16, fontWeight: 600 };
@@ -170,6 +178,20 @@ const label: React.CSSProperties = { display: "block", color: "var(--muted)", fo
 const input: React.CSSProperties = { width: "100%", background: "var(--card)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 24 };
 const small: React.CSSProperties = { color: "var(--muted)", fontSize: 13, marginTop: 12, lineHeight: 1.6 };
 const code: React.CSSProperties = { display: "block", wordBreak: "break-all", fontSize: 13, background: "var(--card)", padding: 12, borderRadius: 10 };
+const FAQ: [string, string][] = [
+  ["Who holds the money until the jar opens?",
+    "Nobody. Each share sits in the jar contract and still counts as yours until the recipient opens the jar. The contract has no owner and no admin key, so neither we nor the person who started the jar can take it out."],
+  ["What if the person never opens it, or can't receive it?",
+    "Every jar has a last day. After it, or as soon as the stock's own rules say the recipient can't hold it, anyone can switch the jar to returns, and each share goes back only to the wallet that put it in."],
+  ["Is it real stock?",
+    "It's a Coinbase Tokenized Stock on Base (AAPLc for Apple, and so on), issued by Coinbase. It is available to eligible users outside the United States only, and the token itself checks who may receive it."],
+  ["What does it cost?",
+    "Starting a jar costs only the Base network fee, usually under one cent. Chipping in costs the stock you buy plus the swap and network fees, which your wallet shows before you sign. We take nothing."],
+  ["Which wallet do I need?",
+    "Any wallet on Base: Coinbase Wallet, the Base app, MetaMask or Rabby. You pay in ETH on Base; the page buys the stock and puts it in the jar."],
+];
+
+const faq: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", marginBottom: 10, background: "var(--card)" };
 const steps: React.CSSProperties = { margin: "0 0 20px", paddingLeft: 22, color: "var(--text)", fontSize: 16, lineHeight: 1.55 };
 const stepItem: React.CSSProperties = { marginBottom: 10 };
 const errStyle: React.CSSProperties = { marginTop: 20, color: "#f87171", fontSize: 15, lineHeight: 1.5 };
