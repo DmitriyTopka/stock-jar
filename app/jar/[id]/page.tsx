@@ -1,0 +1,271 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
+import { useAccount, useConnect, usePublicClient } from "wagmi";
+import { formatUnits, parseUnits } from "viem";
+import { ERC20_ABI } from "@/lib/stockGift";
+import { JAR_ABI, JAR_ADDRESS, JAR_CHAIN, JAR_FROM_BLOCK, JAR_LOCAL, DECIMALS, STATE, plainError, short, stockByAddress } from "@/lib/jar";
+import { useJarTx } from "@/lib/useJarTx";
+import { useAttributedTx } from "@/lib/useAttributedTx";
+
+type Jar = {
+  token: `0x${string}`; recipient: `0x${string}`; creator: `0x${string}`;
+  unlockAt: bigint; expiresAt: bigint; cap: bigint; total: bigint; state: number;
+};
+type Entry = { who: `0x${string}`; amount: bigint; note: string; block: bigint };
+
+const fmt = (v: bigint) => {
+  const s = formatUnits(v, DECIMALS);
+  return s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
+};
+const when = (t: bigint) => new Date(Number(t) * 1000).toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" });
+
+export default function JarPage() {
+  const { id: idParam } = useParams<{ id: string }>();
+  const id = BigInt(idParam ?? "0");
+  const { address, isConnected } = useAccount();
+  const { connect, connectors } = useConnect();
+  const pub = usePublicClient({ chainId: JAR_CHAIN.id });
+  const send = useJarTx();
+  const attributed = useAttributedTx();
+
+  const [jar, setJar] = useState<Jar | null>(null);
+  const [title, setTitle] = useState("");
+  const [entries, setEntries] = useState<Entry[]>([]);
+  const [refunded, setRefunded] = useState<Set<string>>(new Set());
+  const [now, setNow] = useState<bigint>(0n);
+  const [eligible, setEligible] = useState(true);
+  const [mine, setMine] = useState(0n);
+  const [balance, setBalance] = useState(0n);
+  const [amount, setAmount] = useState("0.01");
+  const [note, setNote] = useState("");
+  const [usd, setUsd] = useState("2");
+  const [step, setStep] = useState<string | null>(null);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [missing, setMissing] = useState(false);
+
+  const load = useCallback(async () => {
+    if (!pub || !JAR_ADDRESS) return;
+    const raw = (await pub.readContract({ address: JAR_ADDRESS, abi: JAR_ABI, functionName: "jars", args: [id] })) as readonly unknown[];
+    const j: Jar = {
+      token: raw[0] as `0x${string}`, recipient: raw[1] as `0x${string}`, creator: raw[2] as `0x${string}`,
+      unlockAt: raw[3] as bigint, expiresAt: raw[4] as bigint, cap: raw[5] as bigint,
+      total: raw[6] as bigint, state: Number(raw[7]),
+    };
+    if (j.token === "0x0000000000000000000000000000000000000000") { setMissing(true); return; }
+    setJar(j);
+    const block = await pub.getBlock();
+    setNow(block.timestamp);
+
+    const [created, contributed, refunds] = await Promise.all([
+      pub.getContractEvents({ address: JAR_ADDRESS, abi: JAR_ABI, eventName: "JarCreated", args: { jarId: id }, fromBlock: JAR_FROM_BLOCK }),
+      pub.getContractEvents({ address: JAR_ADDRESS, abi: JAR_ABI, eventName: "Contributed", args: { jarId: id }, fromBlock: JAR_FROM_BLOCK }),
+      pub.getContractEvents({ address: JAR_ADDRESS, abi: JAR_ABI, eventName: "Refunded", args: { jarId: id }, fromBlock: JAR_FROM_BLOCK }),
+    ]);
+    setTitle((created[0]?.args.title as string) ?? `Jar #${id}`);
+    setEntries(contributed.map((l) => ({
+      who: l.args.contributor as `0x${string}`, amount: l.args.amount as bigint,
+      note: (l.args.note as string) ?? "", block: l.blockNumber ?? 0n,
+    })).reverse());
+    setRefunded(new Set(refunds.map((l) => (l.args.contributor as string).toLowerCase())));
+    setEligible((await pub.readContract({ address: JAR_ADDRESS, abi: JAR_ABI, functionName: "isEligible", args: [id, j.recipient] })) as boolean);
+
+    if (address) {
+      setMine((await pub.readContract({ address: JAR_ADDRESS, abi: JAR_ABI, functionName: "shareOf", args: [id, address] })) as bigint);
+      setBalance((await pub.readContract({ address: j.token, abi: ERC20_ABI, functionName: "balanceOf", args: [address] })) as bigint);
+    }
+  }, [pub, id, address]);
+
+  useEffect(() => { load().catch((e) => setMsg({ ok: false, text: plainError(e) })); }, [load]);
+
+  async function run(label: string, fn: () => Promise<void>, done: string) {
+    setMsg(null); setStep(label);
+    try { await fn(); setMsg({ ok: true, text: done }); }
+    catch (e) { setMsg({ ok: false, text: plainError(e) }); }
+    finally { setStep(null); await load().catch(() => {}); }
+  }
+
+  async function wait(h: `0x${string}`) { await pub!.waitForTransactionReceipt({ hash: h }); }
+
+  async function putIn(value: bigint) {
+    if (!jar || !address || !pub) return;
+    const allowance = (await pub.readContract({ address: jar.token, abi: ERC20_ABI, functionName: "allowance", args: [address, JAR_ADDRESS as `0x${string}`] })) as bigint;
+    if (allowance < value) {
+      setStep("Letting the jar take your share…");
+      await wait(await send({ address: jar.token, abi: ERC20_ABI, functionName: "approve", args: [JAR_ADDRESS, value] }));
+    }
+    setStep("Putting it in the jar…");
+    await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "contribute", args: [id, value, note.trim()] }));
+  }
+
+  const contribute = () => run("Preparing…", async () => {
+    const value = parseUnits(amount, DECIMALS);
+    if (value <= 0n) throw new Error("ZeroAmount");
+    if (value > balance) throw new Error(`You hold ${fmt(balance)} of this stock. Buy some first, or put in less.`);
+    await putIn(value);
+  }, "Done. Your share is in the jar, and it stays yours until the jar is opened.");
+
+  // Base only: pay in ETH, the existing quote route buys the stock, and the
+  // exact amount that arrived goes into the jar. Not exercised on the local node.
+  const buyAndContribute = () => run("Finding the best price…", async () => {
+    if (!jar || !address || !pub) return;
+    const s = stockByAddress(jar.token);
+    if (!s) throw new Error("This stock is not on our shelf.");
+    const r = await fetch(`/api/quote?ticker=${s.ticker}&usd=${Number(usd)}&from=${address}`);
+    const q = await r.json();
+    if (!r.ok) throw new Error(q.error ?? "No route for this amount right now.");
+    const before = balance;
+    setStep("Buying the share…");
+    await wait(await attributed.sendRaw({
+      to: q.tx.to, data: q.tx.data, dataRaw: q.dataRaw, value: BigInt(q.tx.value ?? "0"),
+    }));
+    const after = (await pub.readContract({ address: jar.token, abi: ERC20_ABI, functionName: "balanceOf", args: [address] })) as bigint;
+    const got = after - before;
+    if (got <= 0n) throw new Error("The purchase did not arrive. Nothing was put in the jar.");
+    await putIn(got);
+  }, "Bought and put in the jar. It stays yours until the jar is opened.");
+
+  const openJar = () => run("Opening…", async () => {
+    await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "open", args: [id] }));
+  }, "Opened. Everything in the jar is now in your wallet.");
+
+  const enableRefunds = () => run("Switching the jar to returns…", async () => {
+    await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "enableRefunds", args: [id] }));
+  }, "The jar now returns every share to the person who put it in.");
+
+  const refundOne = (who: `0x${string}`) => run("Returning…", async () => {
+    await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "refund", args: [id, who] }));
+  }, `Returned to ${short(who)}.`);
+
+  if (missing) return <main style={wrap}><h1>No jar here</h1><p style={lead}>Check the link, or <a href="/jar">start one</a>.</p></main>;
+  if (!jar) return <main style={wrap}><p style={lead}>Loading the jar…</p></main>;
+
+  const stock = stockByAddress(jar.token);
+  const owners = new Map<string, bigint>();
+  for (const e of entries) owners.set(e.who.toLowerCase(), (owners.get(e.who.toLowerCase()) ?? 0n) + e.amount);
+  const state = STATE[jar.state];
+  const isRecipient = address?.toLowerCase() === jar.recipient.toLowerCase();
+  const beforeUnlock = now < jar.unlockAt;
+  const expired = now >= jar.expiresAt;
+  const canOpen = state === "Collecting" && !beforeUnlock && !expired && jar.total > 0n;
+  const stuck = state === "Collecting" && (expired || !eligible);
+  const pending = [...owners.keys()].filter((w) => !refunded.has(w));
+  const link = typeof window !== "undefined" ? window.location.href : "";
+  const busy = !!step;
+
+  return (
+    <main style={wrap}>
+      <a href="/jar" style={backLink}>Start your own jar</a>
+      <p style={{ ...lead, margin: "16px 0 4px" }}>A Stock Jar for {short(jar.recipient)}{JAR_LOCAL ? " (local test network)" : ""}</p>
+      <h1 style={{ fontSize: 34, margin: "0 0 12px" }}>{title}</h1>
+
+      <div style={card}>
+        <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+          <Stat big={fmt(jar.total)} small={`${stock?.label ?? "shares"} ${state === "Opened" ? "given" : state === "Refunding" ? "still to return" : "inside"}`} />
+          <Stat big={String(owners.size)} small={owners.size === 1 ? "co-owner" : "co-owners"} />
+          <Stat
+            big={state === "Opened" ? "opened" : state === "Refunding" ? "returning" : expired ? "past its last day" : beforeUnlock ? when(jar.unlockAt) : "ready to open"}
+            small={state === "Collecting" && beforeUnlock ? "opens" : "status"} />
+        </div>
+        <p style={{ ...small, marginTop: 16 }}>
+          {state === "Opened"
+            ? `Opened by ${short(jar.recipient)}. The shares are theirs now.`
+            : state === "Refunding"
+              ? "This jar could not reach its recipient, so every share goes back to whoever put it in."
+              : `Until ${short(jar.recipient)} opens it, every share still belongs to the person who put it in. If it can't reach them, or nobody opens it by ${when(jar.expiresAt)}, everyone gets their own part back.`}
+        </p>
+        {state === "Collecting" && !eligible && (
+          <p style={{ ...small, color: "#fbbf24" }}>The stock&apos;s own rules no longer allow sending it to this recipient.</p>
+        )}
+      </div>
+
+      {!isConnected ? (
+        <button onClick={() => connect({ connector: connectors[0] })} style={btn}>Connect wallet to join</button>
+      ) : (
+        <>
+          {state === "Collecting" && beforeUnlock && eligible && (
+            <section style={{ marginBottom: 28 }}>
+              <h2 style={h2}>Add to the jar</h2>
+              <label style={label}>A few words for them (stays on chain for good)</label>
+              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={140} placeholder="For your first car" style={input} />
+              <label style={label}>How much of a share · you hold {fmt(balance)}</label>
+              <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" style={input} />
+              <button onClick={contribute} disabled={busy} style={{ ...btn, opacity: busy ? 0.5 : 1 }}>{step ?? "Put it in"}</button>
+              {!JAR_LOCAL && (
+                <div style={{ marginTop: 18 }}>
+                  <label style={label}>No shares yet? Pay in ETH, in dollars</label>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <input value={usd} onChange={(e) => setUsd(e.target.value)} inputMode="decimal" style={{ ...input, marginBottom: 0, maxWidth: 140 }} />
+                    <button onClick={buyAndContribute} disabled={busy} style={{ ...pillBtn, opacity: busy ? 0.5 : 1 }}>Buy and put in</button>
+                  </div>
+                </div>
+              )}
+            </section>
+          )}
+
+          {isRecipient && canOpen && eligible && (
+            <button onClick={openJar} disabled={busy} style={{ ...btn, background: "var(--green)", color: "#04210f", marginBottom: 24 }}>
+              {step ?? "Open my jar"}
+            </button>
+          )}
+
+          {stuck && (
+            <button onClick={enableRefunds} disabled={busy} style={{ ...btn, marginBottom: 24 }}>{step ?? "Return everyone's shares"}</button>
+          )}
+
+          {state === "Refunding" && pending.length > 0 && (
+            <section style={{ marginBottom: 28 }}>
+              <h2 style={h2}>Returning shares</h2>
+              <p style={small}>Anyone can press these. The shares only ever go to the person who put them in.</p>
+              {pending.map((w) => (
+                <div key={w} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0" }}>
+                  <span>{short(w)} · {fmt(owners.get(w) ?? 0n)}</span>
+                  <button onClick={() => refundOne(w as `0x${string}`)} disabled={busy} style={pillBtn}>Return</button>
+                </div>
+              ))}
+            </section>
+          )}
+
+          {mine > 0n && state === "Collecting" && (
+            <div style={{ ...card, borderColor: "var(--blue)" }}>
+              <p style={{ margin: 0 }}>You&apos;re a co-owner of <b>{title}</b>: {fmt(mine)} {stock?.ticker ?? ""}.</p>
+              <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
+                <button onClick={() => navigator.clipboard?.writeText(link)} style={pillBtn}>Copy the jar link</button>
+                <a href="/jar" style={{ ...pillBtn, textDecoration: "none" }}>Start a jar for someone you know</a>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {msg && <p style={{ marginTop: 12, color: msg.ok ? "var(--green)" : "#f87171", lineHeight: 1.5 }}>{msg.text}</p>}
+
+      <h2 style={{ ...h2, marginTop: 32 }}>Who put in what</h2>
+      {entries.length === 0 && <p style={small}>Nobody yet. Be the first.</p>}
+      {entries.map((e, i) => (
+        <div key={i} style={{ padding: "12px 0", borderBottom: "1px solid var(--line)" }}>
+          <div style={{ display: "flex", justifyContent: "space-between" }}>
+            <span>{short(e.who)}</span><span style={{ color: "var(--muted)" }}>{fmt(e.amount)} {stock?.ticker ?? ""}</span>
+          </div>
+          {e.note && <p style={{ margin: "6px 0 0", fontSize: 15 }}>&ldquo;{e.note}&rdquo;</p>}
+        </div>
+      ))}
+    </main>
+  );
+}
+
+function Stat({ big, small: s }: { big: string; small: string }) {
+  return <div><div style={{ fontSize: 22, fontWeight: 600 }}>{big}</div><div style={{ color: "var(--muted)", fontSize: 13 }}>{s}</div></div>;
+}
+
+const wrap: React.CSSProperties = { maxWidth: 620, margin: "0 auto", padding: "40px 16px 80px" };
+const backLink: React.CSSProperties = { color: "var(--muted)", fontSize: 14 };
+const lead: React.CSSProperties = { color: "var(--muted)", fontSize: 16, lineHeight: 1.6 };
+const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 16, padding: 20, background: "var(--card)", marginBottom: 24 };
+const h2: React.CSSProperties = { fontSize: 20, margin: "0 0 12px" };
+const btn: React.CSSProperties = { background: "var(--blue)", color: "#fff", border: "none", borderRadius: 12, padding: "14px 22px", fontSize: 16, fontWeight: 600 };
+const pillBtn: React.CSSProperties = { background: "transparent", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "10px 16px", fontSize: 14 };
+const label: React.CSSProperties = { display: "block", color: "var(--muted)", fontSize: 13, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.5 };
+const input: React.CSSProperties = { width: "100%", background: "var(--bg)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 20 };
+const small: React.CSSProperties = { color: "var(--muted)", fontSize: 14, lineHeight: 1.6 };
