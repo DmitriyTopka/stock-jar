@@ -2,9 +2,13 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { Providers } from "./providers";
 
+const JAR_SITE = process.env.NEXT_PUBLIC_SITE === "jar";
+
 export const metadata: Metadata = {
-  title: "Gift a Share",
-  description: "Buy or gift a fraction of a real share. Onchain, in under a minute.",
+  title: JAR_SITE ? "Stock Jar" : "Gift a Share",
+  description: JAR_SITE
+    ? "Friends chip in to a jar of real tokenized stock. It opens on the day you pick."
+    : "Buy or gift a fraction of a real share. Onchain, in under a minute.",
   // Ownership proof for base.dev. The dashboard checks this tag on the live
   // domain before it hands over the Builder Code.
   other: { "base:app_id": "6a99ba897f2b4e033399e04e" },

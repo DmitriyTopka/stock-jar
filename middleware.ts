@@ -18,6 +18,13 @@ export function middleware(req: NextRequest) {
     url.pathname = "/unavailable";
     return NextResponse.rewrite(url);
   }
+  // The Stock Jar deployment (NEXT_PUBLIC_SITE=jar) is its own site: its front
+  // door is the jar page. The Gift a Share deployment never sets this.
+  if (process.env.NEXT_PUBLIC_SITE === "jar" && req.nextUrl.pathname === "/") {
+    const url = req.nextUrl.clone();
+    url.pathname = "/jar";
+    return NextResponse.redirect(url);
+  }
   const res = NextResponse.next();
   res.headers.set("x-geo-country", country);
   return res;
