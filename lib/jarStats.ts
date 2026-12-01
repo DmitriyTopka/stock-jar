@@ -1,0 +1,64 @@
+// Live numbers for the front page and /proof, read from the chain. Test jars
+// (see TEST_JARS) are listed but never counted.
+
+import { unstable_cache } from "next/cache";
+import { jarLog } from "./jarLog";
+import { jarCount, readJar, stockMeta, TEST_JARS, usd, type JarData } from "./jarServer";
+
+export type JarRow = JarData & {
+  title: string;
+  people: number;
+  refunds: number;
+  totalUSD: number | null;
+  ticker: string | null;
+  test: boolean;
+};
+
+export type Stats = {
+  rows: JarRow[];
+  realJars: number;
+  realPeople: number;
+  realUSD: number;
+  opened: number;
+  refundedJars: number;
+  at: string;
+};
+
+async function compute(): Promise<Stats> {
+  const n = await jarCount();
+  const rows: JarRow[] = [];
+  for (let i = 1; i <= Math.min(n, 200); i++) {
+    const id = BigInt(i);
+    const jar = await readJar(id);
+    if (!jar) continue;
+    const log = await jarLog(id);
+    const meta = await stockMeta(jar.token);
+    rows.push({
+      ...jar,
+      title: log.title ?? `Jar #${i}`,
+      people: log.owners.length,
+      refunds: log.refunded.length,
+      totalUSD: usd(log.owners.reduce((s, o) => s + BigInt(o.amount), 0n), meta.priceUSD),
+      ticker: meta.ticker,
+      test: TEST_JARS.has(String(i)),
+    });
+  }
+  const real = rows.filter((r) => !r.test);
+  const people = new Set<string>();
+  // Count distinct wallets across real jars, not per-jar sums.
+  for (const r of real) {
+    const log = await jarLog(BigInt(r.id));
+    for (const o of log.owners) people.add(o.who.toLowerCase());
+  }
+  return {
+    rows: rows.reverse(),
+    realJars: real.length,
+    realPeople: people.size,
+    realUSD: real.reduce((s, r) => s + (r.totalUSD ?? 0), 0),
+    opened: real.filter((r) => r.state === 1).length,
+    refundedJars: real.filter((r) => r.state === 2).length,
+    at: new Date().toISOString(),
+  };
+}
+
+export const jarStats = unstable_cache(compute, ["jar-stats-v1"], { revalidate: 60 });

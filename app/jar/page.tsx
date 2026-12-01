@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import JarArt from "@/components/JarArt";
 import { useAccount, useConnect, usePublicClient } from "wagmi";
 import { parseUnits, parseEventLogs, isAddress } from "viem";
 import { JAR_ABI, JAR_ADDRESS, JAR_CHAIN, JAR_STOCKS, DECIMALS, plainError } from "@/lib/jar";
@@ -22,6 +23,14 @@ export default function NewJar() {
   const [step, setStep] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [created, setCreated] = useState<bigint | null>(null);
+  const [stats, setStats] = useState<{ realJars: number; realPeople: number } | null>(null);
+  const [hasWallet, setHasWallet] = useState(true);
+  const [walletLink, setWalletLink] = useState("https://go.cb-w.com/dapp");
+  useEffect(() => {
+    setHasWallet(Boolean((window as unknown as { ethereum?: unknown }).ethereum));
+    setWalletLink(`https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(window.location.href)}`);
+    fetch("/api/stats").then((r) => (r.ok ? r.json() : null)).then((s) => s && setStats(s)).catch(() => {});
+  }, []);
 
   const { address, isConnected } = useAccount();
   const { connect, connectors } = useConnect();
@@ -61,19 +70,42 @@ export default function NewJar() {
 
   return (
     <main style={wrap}>
-      {/* On the standalone Stock Jar site "/" is this page, so the shop link goes to Gift a Share. */}
-      <a href={process.env.NEXT_PUBLIC_SITE === "jar" ? "https://stockgift-pi.vercel.app" : "/"} style={back}>← back to the shop</a>
-      <h1 style={{ fontSize: 32, margin: "16px 0 8px" }}>Start a Stock Jar</h1>
+      <a href="/shop" style={back}>Buy a single share instead →</a>
+      <div style={{ display: "flex", gap: 20, alignItems: "center", margin: "16px 0 8px", flexWrap: "wrap" }}>
+        <JarArt bands={[{ amount: 3 }, { amount: 2 }, { amount: 2 }, { amount: 1 }]} state="collecting" size={96} />
+        <h1 style={{ fontSize: 34, margin: 0, flex: "1 1 260px", lineHeight: 1.15 }}>Chip in on real stock, together.</h1>
+      </div>
       <p style={lead}>
-        One link, many people, one real share for someone you love. Friends and family each put in a
-        piece of the same company. It opens on the day you choose, and if it can&apos;t reach the person,
-        everyone gets their own part back.
+        Friends and family each put a piece of Apple, Nvidia, Alphabet or Meta stock into one jar for someone
+        they love. It opens on the day you pick. If it can&apos;t reach them, everyone takes their own part back.
+        Nobody holds the money in the meantime.
+      </p>
+
+      <ol style={steps}>
+        <li style={stepItem}><b>Start a jar.</b> Who it&apos;s for, which company, the day it opens.</li>
+        <li style={stepItem}><b>Send the link.</b> Each friend chips in from $1, paid in ETH on Base, with a note.</li>
+        <li style={stepItem}><b>On the day, they open it.</b> The stock lands in their wallet. Missed the day or can&apos;t receive it? Each person takes their own part back.</li>
+      </ol>
+
+      <p style={{ ...small, margin: "0 0 28px" }}>
+        Live on Base mainnet. The contract is{" "}
+        <a href={`https://basescan.org/address/${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">verified on Basescan</a>{" "}
+        and has no admin key.{stats && stats.realJars > 0 ? ` ${stats.realJars} ${stats.realJars === 1 ? "jar" : "jars"}, ${stats.realPeople} ${stats.realPeople === 1 ? "person" : "people"} chipped in so far.` : ""}{" "}
+        <a href="/proof">See the proof</a>.
       </p>
 
       {!JAR_ADDRESS && <p style={warn}>The jar contract is not deployed on this network yet.</p>}
 
       {!isConnected ? (
-        <button onClick={() => connect({ connector: connectors[0] })} style={btn}>Connect wallet</button>
+        hasWallet ? (
+          <button onClick={() => connect({ connector: connectors[0] })} style={btn}>Connect wallet to start a jar</button>
+        ) : (
+          <div>
+            <a href={walletLink} style={{ ...btn, display: "inline-block", textDecoration: "none" }}>Open in Coinbase Wallet</a>
+            <button onClick={() => connect({ connector: connectors[0] })} style={{ ...pill, marginLeft: 8 }}>Other wallet</button>
+            <p style={small}>Starting a jar needs a wallet on Base. Coinbase Wallet and the Base app both work.</p>
+          </div>
+        )
       ) : created === null ? (
         <>
           <label style={label}>What is it for</label>
@@ -138,4 +170,6 @@ const label: React.CSSProperties = { display: "block", color: "var(--muted)", fo
 const input: React.CSSProperties = { width: "100%", background: "var(--card)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 24 };
 const small: React.CSSProperties = { color: "var(--muted)", fontSize: 13, marginTop: 12, lineHeight: 1.6 };
 const code: React.CSSProperties = { display: "block", wordBreak: "break-all", fontSize: 13, background: "var(--card)", padding: 12, borderRadius: 10 };
+const steps: React.CSSProperties = { margin: "0 0 20px", paddingLeft: 22, color: "var(--text)", fontSize: 16, lineHeight: 1.55 };
+const stepItem: React.CSSProperties = { marginBottom: 10 };
 const errStyle: React.CSSProperties = { marginTop: 20, color: "#f87171", fontSize: 15, lineHeight: 1.5 };

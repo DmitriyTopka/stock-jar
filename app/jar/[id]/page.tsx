@@ -8,6 +8,7 @@ import { ERC20_ABI } from "@/lib/stockGift";
 import { JAR_ABI, JAR_ADDRESS, JAR_CHAIN, JAR_FROM_BLOCK, JAR_LOCAL, DECIMALS, STATE, plainError, short, stockByAddress } from "@/lib/jar";
 import { useJarTx } from "@/lib/useJarTx";
 import { useAttributedTx } from "@/lib/useAttributedTx";
+import JarArt, { colorFor } from "@/components/JarArt";
 
 type Jar = {
   token: `0x${string}`; recipient: `0x${string}`; creator: `0x${string}`;
@@ -19,7 +20,13 @@ const fmt = (v: bigint) => {
   const s = formatUnits(v, DECIMALS);
   return s.includes(".") ? s.replace(/0+$/, "").replace(/\.$/, "") : s;
 };
-const when = (t: bigint) => new Date(Number(t) * 1000).toLocaleString(undefined, { dateStyle: "long", timeStyle: "short" });
+// Always English and UTC: the page is English, and a judge in one time zone and
+// a friend in another must read the same moment.
+const when = (t: bigint) =>
+  new Date(Number(t) * 1000).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) + " UTC";
+const money = (v: number) =>
+  v < 0.995 ? `$${v.toFixed(2)}` : `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const BASESCAN = "https://basescan.org/address/";
 
 export default function JarPage() {
   const { id: idParam } = useParams<{ id: string }>();
@@ -48,6 +55,15 @@ export default function JarPage() {
   const [step, setStep] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [missing, setMissing] = useState(false);
+  const [names, setNames] = useState<Record<string, string>>({});
+  const [price, setPrice] = useState<number | null>(null);
+  const [logo, setLogo] = useState<string | null>(null);
+  const [isTest, setIsTest] = useState(false);
+  const [hasWallet, setHasWallet] = useState(true);
+  const [copied, setCopied] = useState(false);
+  useEffect(() => {
+    setHasWallet(Boolean((window as unknown as { ethereum?: unknown }).ethereum));
+  }, []);
 
   const load = useCallback(async () => {
     if (!pub || !JAR_ADDRESS) return;
@@ -85,6 +101,10 @@ export default function JarPage() {
         who: e.who as `0x${string}`, amount: BigInt(e.amount), note: e.note, block: BigInt(e.block),
       })));
       setRefunded(new Set(h.refunded as string[]));
+      setNames(h.names ?? {});
+      setPrice(h.priceUSD ?? null);
+      setLogo(h.logo ?? null);
+      setIsTest(Boolean(h.test));
       setTotals(new Map((h.owners as { who: string; amount: string }[]).map((o) => [o.who.toLowerCase(), BigInt(o.amount)])));
     }
     setEligible((await pub.readContract({ address: JAR_ADDRESS, abi: JAR_ABI, functionName: "isEligible", args: [id, j.recipient] })) as boolean);
@@ -189,54 +209,109 @@ export default function JarPage() {
   const pending = [...owners.keys()].filter((w) => !refunded.has(w));
   const link = typeof window !== "undefined" ? window.location.href : "";
   const busy = !!step;
+  const nm = (a: string) => names[a.toLowerCase()] ?? short(a);
+  const val = (raw: bigint) => (price == null ? null : (Number(raw) / 1e8) * price);
+  const totalUsd = val(jar.total);
+  const ownerList = [...owners.entries()];
+  const colorOf = new Map(ownerList.map(([w], i) => [w, colorFor(i)]));
+  const artState = state === "Opened" ? "opened" : state === "Refunding" ? "refunding" : "collecting";
+  const walletLink = `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(link)}`;
+  const copy = () => { navigator.clipboard?.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); };
 
   return (
     <main style={wrap}>
       <a href="/jar" style={backLink}>Start your own jar</a>
-      <p style={{ ...lead, margin: "16px 0 4px" }}>A Stock Jar for {short(jar.recipient)}{JAR_LOCAL ? " (local test network)" : ""}</p>
-      <h1 style={{ fontSize: 34, margin: "0 0 12px" }}>{title}</h1>
+      {isTest && (
+        <p style={{ ...small, color: "#fbbf24", margin: "12px 0 0" }}>
+          Test jar: the builder made it to check the live path. It is not counted as real use.
+        </p>
+      )}
+
+      <div style={{ display: "flex", gap: 20, alignItems: "center", margin: "16px 0 20px", flexWrap: "wrap" }}>
+        <JarArt bands={ownerList.map(([, a]) => ({ amount: Number(a) }))} state={artState} size={120} />
+        <div style={{ flex: "1 1 240px", minWidth: 0 }}>
+          <p style={{ ...lead, margin: "0 0 4px" }}>
+            {logo && <img src={logo} alt="" width={20} height={20} style={{ borderRadius: 4, background: "#fff", verticalAlign: "-4px", marginRight: 8 }} />}
+            A jar of {stock.label} stock for <b style={{ color: "var(--text)" }}>{nm(jar.recipient)}</b>{JAR_LOCAL ? " (local test network)" : ""}
+          </p>
+          <h1 style={{ fontSize: 34, margin: "0 0 4px", wordBreak: "break-word" }}>{title}</h1>
+          <p style={{ ...small, margin: 0 }}>Started by {nm(jar.creator)}</p>
+        </div>
+      </div>
 
       <div style={card}>
         <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-          <Stat big={fmt(jar.total)} small={`${stock?.label ?? "shares"} ${state === "Opened" ? "given" : state === "Refunding" ? "still to return" : "inside"}`} />
-          <Stat big={String(owners.size)} small={owners.size === 1 ? "co-owner" : "co-owners"} />
+          <Stat
+            big={totalUsd != null ? money(totalUsd) : `${fmt(jar.total)} ${stock.ticker}`}
+            small={`of ${stock.label} ${state === "Opened" ? "given" : state === "Refunding" ? "still to return" : "inside"}${totalUsd != null ? ` · ${fmt(jar.total)} ${stock.ticker}` : ""}`} />
+          <Stat big={String(owners.size)} small={owners.size === 1 ? "person chipped in" : "people chipped in"} />
           <Stat
             big={state === "Opened" ? "opened" : state === "Refunding" ? "returning" : expired ? "past its last day" : beforeUnlock ? when(jar.unlockAt) : "ready to open"}
             small={state === "Collecting" && beforeUnlock ? "opens" : "status"} />
         </div>
-        <p style={{ ...small, marginTop: 16 }}>
+        <p style={{ fontSize: 16, lineHeight: 1.55, margin: "18px 0 0" }}>
           {state === "Opened"
-            ? `Opened by ${short(jar.recipient)}. The shares are theirs now.`
+            ? `Opened by ${nm(jar.recipient)}. The shares are theirs now.`
             : state === "Refunding"
-              ? "This jar could not reach its recipient, so every share goes back to whoever put it in."
-              : `Until ${short(jar.recipient)} opens it, every share still belongs to the person who put it in. If it can't reach them, or nobody opens it by ${when(jar.expiresAt)}, everyone gets their own part back.`}
+              ? "This jar could not reach its recipient, so every share goes back to whoever put it in. Nobody else can take it."
+              : `Until ${nm(jar.recipient)} opens it, every share still belongs to the person who put it in.`}
         </p>
+        {state === "Collecting" && (
+          <p style={{ ...small, margin: "8px 0 0" }}>
+            If the stock&apos;s own rules don&apos;t let {nm(jar.recipient)} receive it, or nobody opens the jar by {when(jar.expiresAt)}, everyone takes their own part back. No admin can move the money.
+          </p>
+        )}
         {state === "Collecting" && !eligible && (
           <p style={{ ...small, color: "#fbbf24" }}>The stock&apos;s own rules no longer allow sending it to this recipient.</p>
         )}
       </div>
 
       {!isConnected ? (
-        <button onClick={() => connect({ connector: connectors[0] })} style={btn}>Connect wallet to join</button>
+        <section style={{ marginBottom: 8 }}>
+          {hasWallet ? (
+            <button onClick={() => connect({ connector: connectors[0] })} style={btn}>Connect wallet to chip in</button>
+          ) : (
+            <>
+              <a href={walletLink} style={{ ...btn, display: "inline-block", textDecoration: "none" }}>Open in Coinbase Wallet</a>
+              <button onClick={() => connect({ connector: connectors[0] })} style={{ ...pillBtn, marginLeft: 8 }}>Other wallet</button>
+            </>
+          )}
+          <button onClick={copy} style={{ ...pillBtn, marginLeft: 8 }}>{copied ? "Link copied" : "Copy link"}</button>
+          <p style={{ ...small, marginTop: 12 }}>
+            You pay in ETH on Base; the page buys {stock.label} stock and puts it in the jar in one go. You need a wallet on Base with a few dollars of ETH.
+          </p>
+          {state === "Collecting" && (
+            <details style={{ ...card, padding: 16, marginTop: 16 }}>
+              <summary style={{ cursor: "pointer", fontWeight: 600 }}>Is this jar for you?</summary>
+              <p style={{ ...small, margin: "10px 0 0" }}>
+                It opens on {when(jar.unlockAt)} for the wallet {nm(jar.recipient)}. On that day, come back to this page with that wallet (Coinbase Wallet or the Base app) and press Open. The stock lands in your wallet. Until then you don&apos;t need to do anything.
+              </p>
+            </details>
+          )}
+        </section>
       ) : (
         <>
           {state === "Collecting" && beforeUnlock && eligible && (
             <section style={{ marginBottom: 28 }}>
-              <h2 style={h2}>Add to the jar</h2>
+              <h2 style={h2}>Chip in</h2>
               <label style={label}>A few words for them (stays on chain for good)</label>
-              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={140} placeholder="For your first car" style={input} />
-              <label style={label}>How much of a share · you hold {fmt(balance)}</label>
-              <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" style={input} />
-              <button onClick={contribute} disabled={busy} style={{ ...btn, opacity: busy ? 0.5 : 1 }}>{step ?? "Put it in"}</button>
+              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={140} placeholder="Happy birthday! For your first car" style={input} />
               {!JAR_LOCAL && (
-                <div style={{ marginTop: 18 }}>
-                  <label style={label}>No shares yet? Pay in ETH, in dollars</label>
-                  <div style={{ display: "flex", gap: 8 }}>
+                <>
+                  <label style={label}>How much, in dollars (paid in ETH)</label>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
                     <input value={usd} onChange={(e) => setUsd(e.target.value)} inputMode="decimal" style={{ ...input, marginBottom: 0, maxWidth: 140 }} />
-                    <button onClick={buyAndContribute} disabled={busy} style={{ ...pillBtn, opacity: busy ? 0.5 : 1 }}>Buy and put in</button>
+                    <button onClick={buyAndContribute} disabled={busy} style={{ ...btn, opacity: busy ? 0.5 : 1 }}>{step ?? `Buy ${stock.label} and put it in`}</button>
                   </div>
-                </div>
+                  <p style={{ ...small, margin: "8px 0 20px" }}>Two taps in your wallet: buy the stock, then put it in the jar. It stays yours until the jar is opened.</p>
+                </>
               )}
+              <details open={JAR_LOCAL}>
+                <summary style={{ ...small, cursor: "pointer" }}>Already hold {stock.ticker}? Put it in directly</summary>
+                <label style={{ ...label, marginTop: 12 }}>How much of a share · you hold {fmt(balance)}</label>
+                <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" style={input} />
+                <button onClick={contribute} disabled={busy} style={{ ...pillBtn, opacity: busy ? 0.5 : 1 }}>{step ?? "Put it in"}</button>
+              </details>
             </section>
           )}
 
@@ -277,16 +352,31 @@ export default function JarPage() {
 
       {msg && <p style={{ marginTop: 12, color: msg.ok ? "var(--green)" : "#f87171", lineHeight: 1.5 }}>{msg.text}</p>}
 
-      <h2 style={{ ...h2, marginTop: 32 }}>Who put in what</h2>
+      <h2 style={{ ...h2, marginTop: 32 }}>Who chipped in</h2>
       {entries.length === 0 && <p style={small}>Nobody yet. Be the first.</p>}
-      {entries.map((e, i) => (
-        <div key={i} style={{ padding: "12px 0", borderBottom: "1px solid var(--line)" }}>
-          <div style={{ display: "flex", justifyContent: "space-between" }}>
-            <span>{short(e.who)}</span><span style={{ color: "var(--muted)" }}>{fmt(e.amount)} {stock?.ticker ?? ""}</span>
+      {entries.map((e, i) => {
+        const v = val(e.amount);
+        return (
+          <div key={i} style={{ padding: "12px 0", borderBottom: "1px solid var(--line)" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+              <span style={{ display: "flex", alignItems: "center", gap: 8, minWidth: 0 }}>
+                <span style={{ width: 10, height: 10, borderRadius: 999, flex: "none", background: colorOf.get(e.who.toLowerCase()) ?? "var(--muted)" }} />
+                <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{nm(e.who)}</span>
+              </span>
+              <span style={{ color: "var(--muted)", whiteSpace: "nowrap" }}>{v != null ? money(v) : `${fmt(e.amount)} ${stock.ticker}`}</span>
+            </div>
+            {e.note && <p style={{ margin: "6px 0 0 18px", fontSize: 15 }}>&ldquo;{e.note}&rdquo;</p>}
           </div>
-          {e.note && <p style={{ margin: "6px 0 0", fontSize: 15 }}>&ldquo;{e.note}&rdquo;</p>}
-        </div>
-      ))}
+        );
+      })}
+
+      {!JAR_LOCAL && (
+        <p style={{ ...small, marginTop: 32 }}>
+          Every number on this page is read from Base. The jar contract is{" "}
+          <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">open source and verified on Basescan</a>
+          {" "}and has no owner or admin key. <a href="/proof">How we prove it</a>.
+        </p>
+      )}
     </main>
   );
 }

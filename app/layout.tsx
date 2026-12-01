@@ -5,7 +5,9 @@ import { Providers } from "./providers";
 const JAR_SITE = process.env.NEXT_PUBLIC_SITE === "jar";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://stockgift-pi.vercel.app"),
   title: JAR_SITE ? "Stock Jar" : "Gift a Share",
+  twitter: { card: "summary_large_image" },
   description: JAR_SITE
     ? "Friends chip in to a jar of real tokenized stock. It opens on the day you pick."
     : "Buy or gift a fraction of a real share. Onchain, in under a minute.",

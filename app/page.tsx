@@ -99,6 +99,7 @@ export default function Home() {
           </p>
         </div>
         <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+        <a href="/jar" style={{ ...btnGhost, textDecoration: "none", display: "inline-block" }}>Stock Jar</a>
         <a href="/gift" style={{ ...btnGhost, textDecoration: "none", display: "inline-block" }}>Gift a share</a>
         {isConnected ? (
           <button onClick={() => disconnect()} style={btnGhost}>

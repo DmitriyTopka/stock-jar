@@ -13,7 +13,14 @@ export function middleware(req: NextRequest) {
     req.headers.get("cf-ipcountry") ??
     "";
 
-  if (BLOCKED.has(country.toUpperCase())) {
+  // Link-preview crawlers (X, Telegram, Slack, Discord, iMessage, Facebook)
+  // often fetch from US servers. They only read the title and the preview
+  // image and never trade, so they get the page; people in the US do not.
+  const ua = req.headers.get("user-agent") ?? "";
+  const previewBot = /Twitterbot|TelegramBot|Slackbot|Discordbot|facebookexternalhit|LinkedInBot|WhatsApp|Applebot/i.test(ua);
+  const previewAsset = /\/opengraph-image/.test(req.nextUrl.pathname);
+
+  if (BLOCKED.has(country.toUpperCase()) && !previewBot && !previewAsset) {
     const url = req.nextUrl.clone();
     url.pathname = "/unavailable";
     return NextResponse.rewrite(url);

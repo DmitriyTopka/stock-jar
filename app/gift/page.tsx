@@ -88,7 +88,7 @@ export default function GiftPage() {
 
   return (
     <main style={{ maxWidth: 620, margin: "0 auto", padding: "48px 24px 80px" }}>
-      <a href="/" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>← back to the shop</a>
+      <a href="/shop" style={{ color: "var(--muted)", fontSize: 14, textDecoration: "none" }}>← back to the shop</a>
       <h1 style={{ fontSize: 32, margin: "16px 0 8px" }}>Give a share away</h1>
       <p style={{ color: "var(--muted)", margin: "0 0 32px", fontSize: 16, lineHeight: 1.6 }}>
         Lock a piece of a company and send the link to anyone. They open it, they keep it.
