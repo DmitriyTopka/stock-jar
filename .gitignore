@@ -1,0 +1,10 @@
+.next
+node_modules
+.env*.local
+.vercel
+.env.deployer
+.env*.local
+artifacts
+cache
+tools/node_modules
+.claude

@@ -1,0 +1,67 @@
+import { NextResponse } from "next/server";
+import { BASE_CHAIN_ID, NATIVE_ETH, stockByTicker } from "@/lib/tokens";
+import { DATA_SUFFIX } from "@/lib/builderCode";
+
+// Routes a plain ETH balance into a tokenized stock through LI.FI, which
+// aggregates 1inch, Aerodrome and the rest. No API key, no custody: the route
+// only builds the transaction, the user's own wallet signs it.
+export async function GET(req: Request) {
+  const url = new URL(req.url);
+  const ticker = url.searchParams.get("ticker") ?? "";
+  const usd = Number(url.searchParams.get("usd") ?? "0");
+  const from = url.searchParams.get("from") ?? "";
+
+  const stock = stockByTicker(ticker);
+  if (!stock) return NextResponse.json({ error: "unknown ticker" }, { status: 400 });
+  if (!stock.market) return NextResponse.json({ error: "no market for this ticker yet" }, { status: 400 });
+  // Ceiling is the largest size actually measured against the live pools on
+  // 03.09.2026: $20k in AAPLc still routed with a 0.31% spread. We do not allow
+  // more than we have tested.
+  if (!(usd >= 1 && usd <= 25000)) {
+    return NextResponse.json({ error: "amount must be between $1 and $25,000" }, { status: 400 });
+  }
+  if (!/^0x[0-9a-fA-F]{40}$/.test(from)) return NextResponse.json({ error: "bad address" }, { status: 400 });
+
+  const ethInfo = await fetch(
+    `https://li.quest/v1/token?chain=${BASE_CHAIN_ID}&token=${NATIVE_ETH}`,
+    { next: { revalidate: 30 } },
+  ).then((r) => r.json());
+  const ethPrice = Number(ethInfo?.priceUSD);
+  if (!ethPrice) return NextResponse.json({ error: "no eth price" }, { status: 502 });
+
+  const wei = BigInt(Math.floor((usd / ethPrice) * 1e18));
+
+  const q = await fetch(
+    `https://li.quest/v1/quote?fromChain=${BASE_CHAIN_ID}&toChain=${BASE_CHAIN_ID}` +
+      `&fromToken=${NATIVE_ETH}&toToken=${stock.address}&fromAmount=${wei}` +
+      `&fromAddress=${from}&slippage=0.01`,
+    { cache: "no-store" },
+  );
+  const d = await q.json();
+  if (!q.ok || !d?.transactionRequest) {
+    return NextResponse.json({ error: d?.message ?? "no route" }, { status: 502 });
+  }
+
+  // Attribution is attached here, on the server, rather than in the browser.
+  // The router builds this calldata for us, so the suffix has exactly one place
+  // to be added and one place to go wrong - and it can be checked with curl.
+  const data: string = d.transactionRequest.data;
+  const attributed = DATA_SUFFIX ? data + DATA_SUFFIX.slice(2) : data;
+
+  return NextResponse.json({
+    ticker: stock.ticker,
+    builderCodeAttached: Boolean(DATA_SUFFIX),
+    // Raw route calldata, for wallets that take attribution as an EIP-5792
+    // capability instead of trailing bytes.
+    dataRaw: data,
+    tool: d.toolDetails?.name ?? null,
+    fromAmountUSD: d.estimate?.fromAmountUSD ?? null,
+    toAmountUSD: d.estimate?.toAmountUSD ?? null,
+    toAmount: d.estimate?.toAmount ?? null,
+    tx: {
+      to: d.transactionRequest.to,
+      data: attributed,
+      value: d.transactionRequest.value,
+    },
+  });
+}
