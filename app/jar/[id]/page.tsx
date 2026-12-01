@@ -58,17 +58,30 @@ export default function JarPage() {
     const block = await pub.getBlock();
     setNow(block.timestamp);
 
-    const [created, contributed, refunds] = await Promise.all([
-      pub.getContractEvents({ address: JAR_ADDRESS, abi: JAR_ABI, eventName: "JarCreated", args: { jarId: id }, fromBlock: JAR_FROM_BLOCK }),
-      pub.getContractEvents({ address: JAR_ADDRESS, abi: JAR_ABI, eventName: "Contributed", args: { jarId: id }, fromBlock: JAR_FROM_BLOCK }),
-      pub.getContractEvents({ address: JAR_ADDRESS, abi: JAR_ABI, eventName: "Refunded", args: { jarId: id }, fromBlock: JAR_FROM_BLOCK }),
-    ]);
-    setTitle((created[0]?.args.title as string) ?? `Jar #${id}`);
-    setEntries(contributed.map((l) => ({
-      who: l.args.contributor as `0x${string}`, amount: l.args.amount as bigint,
-      note: (l.args.note as string) ?? "", block: l.blockNumber ?? 0n,
-    })).reverse());
-    setRefunded(new Set(refunds.map((l) => (l.args.contributor as string).toLowerCase())));
+    if (JAR_LOCAL) {
+      // Local Hardhat node: no block range cap, read the events directly.
+      const [created, contributed, refunds] = await Promise.all([
+        pub.getContractEvents({ address: JAR_ADDRESS, abi: JAR_ABI, eventName: "JarCreated", args: { jarId: id }, fromBlock: JAR_FROM_BLOCK }),
+        pub.getContractEvents({ address: JAR_ADDRESS, abi: JAR_ABI, eventName: "Contributed", args: { jarId: id }, fromBlock: JAR_FROM_BLOCK }),
+        pub.getContractEvents({ address: JAR_ADDRESS, abi: JAR_ABI, eventName: "Refunded", args: { jarId: id }, fromBlock: JAR_FROM_BLOCK }),
+      ]);
+      setTitle((created[0]?.args.title as string) ?? `Jar #${id}`);
+      setEntries(contributed.map((l) => ({
+        who: l.args.contributor as `0x${string}`, amount: l.args.amount as bigint,
+        note: (l.args.note as string) ?? "", block: l.blockNumber ?? 0n,
+      })).reverse());
+      setRefunded(new Set(refunds.map((l) => (l.args.contributor as string).toLowerCase())));
+    } else {
+      // Base mainnet: public RPCs cap log ranges, so the server reads the history.
+      const r = await fetch(`/api/jar/${id}`, { cache: "no-store" });
+      const h = await r.json();
+      if (!r.ok) throw new Error(h.error ?? "Could not read the jar's history.");
+      setTitle(h.title ?? `Jar #${id}`);
+      setEntries((h.entries as { who: string; amount: string; note: string; block: string }[]).map((e) => ({
+        who: e.who as `0x${string}`, amount: BigInt(e.amount), note: e.note, block: BigInt(e.block),
+      })));
+      setRefunded(new Set(h.refunded as string[]));
+    }
     setEligible((await pub.readContract({ address: JAR_ADDRESS, abi: JAR_ABI, functionName: "isEligible", args: [id, j.recipient] })) as boolean);
 
     if (address) {
