@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { useAccount, useConnect, usePublicClient } from "wagmi";
 import { formatUnits, parseUnits } from "viem";
@@ -10,6 +11,11 @@ import { useJarTx } from "@/lib/useJarTx";
 import { useAttributedTx } from "@/lib/useAttributedTx";
 import { useViewOnly, VIEW_ONLY_NOTE } from "@/lib/geo";
 import JarArt, { colorFor } from "@/components/JarArt";
+import { jarCoins, type JarCoin } from "@/lib/jarItems";
+
+// The turnable 3D jar loads on its own, only on this page and only in the
+// browser. Until it arrives, or where WebGL is missing, the flat jar stays.
+const Jar3D = dynamic(() => import("@/components/Jar3D"), { ssr: false, loading: () => null });
 
 type Jar = {
   token: `0x${string}`; recipient: `0x${string}`; creator: `0x${string}`;
@@ -68,6 +74,18 @@ export default function JarPage() {
   const [missing, setMissing] = useState(false);
   const [names, setNames] = useState<Record<string, string>>({});
   const [price, setPrice] = useState<number | null>(null);
+  const [picked, setPicked] = useState<JarCoin | null>(null);
+  const [gl, setGl] = useState<boolean | null>(null);
+  useEffect(() => {
+    try { const c = document.createElement("canvas"); setGl(!!(c.getContext("webgl2") || c.getContext("webgl"))); } catch { setGl(false); }
+  }, []);
+  // One coin per contribution, coloured like that person's dot in the list.
+  const coins = useMemo(() => {
+    const order: string[] = totals ? [...totals.keys()] : [];
+    for (const e of entries) { const w = e.who.toLowerCase(); if (!order.includes(w)) order.push(w); }
+    const colors = new Map(order.map((w, i) => [w, colorFor(i)]));
+    return jarCoins(entries, refunded, colors);
+  }, [entries, refunded, totals]);
   const [logo, setLogo] = useState<string | null>(null);
   const [isTest, setIsTest] = useState(false);
   const [hasWallet, setHasWallet] = useState(true);
@@ -252,6 +270,7 @@ export default function JarPage() {
   const ownerList = [...owners.entries()];
   const colorOf = new Map(ownerList.map(([w], i) => [w, colorFor(i)]));
   const artState = state === "Opened" ? "opened" : state === "Refunding" ? "refunding" : "collecting";
+  const tagInfo = { to: nm(jar.recipient), date: new Date(Number(jar.unlockAt) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) };
   const walletLink = `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(link)}`;
   const copy = () => { navigator.clipboard?.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); };
 
@@ -264,9 +283,30 @@ export default function JarPage() {
       )}
 
       <div style={{ display: "flex", gap: 28, alignItems: "center", margin: "20px 0 24px", flexWrap: "wrap" }}>
-        <div style={{ flex: "none", padding: "18px 14px 6px", borderRadius: 24, border: "1px solid var(--line)", background: "radial-gradient(120% 80% at 50% 20%, #1d1913 0%, #120f0c 70%)" }}>
-          <JarArt bands={ownerList.map(([, a]) => ({ amount: Number(a) }))} state={artState} size={170}
-            tag={{ to: nm(jar.recipient), date: new Date(Number(jar.unlockAt) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) }} />
+        <div className="jarstage" style={{ flex: "1 1 320px", maxWidth: 420, minWidth: 0, position: "relative", borderRadius: 24, overflow: "hidden", border: "1px solid var(--line)" }}>
+          {gl ? (
+            <Jar3D coins={coins} state={artState} ticker={stock.ticker.replace(/c$/, "")} tag={tagInfo} onPick={setPicked} height={360} />
+          ) : (
+            <div style={{ padding: "18px 14px 6px", display: "flex", justifyContent: "center" }}>
+              <JarArt bands={ownerList.map(([, a]) => ({ amount: Number(a) }))} state={artState} size={170} tag={tagInfo} />
+            </div>
+          )}
+          <p className="mono" style={{ position: "absolute", left: 0, right: 0, bottom: 10, margin: 0, textAlign: "center", fontSize: 11.5, color: "var(--muted)", letterSpacing: 0.4, pointerEvents: "none" }}>
+            {coins.length === 0 && state === "Collecting"
+              ? `Be the first to chip in · opens ${tagInfo.date}`
+              : `${coins.length} ${coins.length === 1 ? "coin" : "coins"} = ${coins.length} ${coins.length === 1 ? "contribution" : "contributions"}${gl ? " · drag to turn, tap a coin" : ""}`}
+          </p>
+          {picked && (
+            <button type="button" onClick={() => setPicked(null)} style={{ position: "absolute", left: 12, right: 12, top: 12, textAlign: "left", font: "inherit", color: "var(--text)", background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14, padding: "10px 12px", cursor: "pointer" }}>
+              <span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, background: picked.color, marginRight: 8 }} />
+              <b>{nm(picked.who)}</b>
+              <span style={{ color: "var(--muted)" }}>
+                {" "}put in {val(picked.amount) != null ? `${money(val(picked.amount)!)} in ${stock.label} today` : `${fmt(picked.amount)} ${stock.ticker}`}
+                {coins.filter((c) => c.who === picked.who).length > 1 ? ` · ${coins.filter((c) => c.who === picked.who).length} contributions` : ""}
+              </span>
+              {picked.note && <span style={{ display: "block", marginTop: 4, fontSize: 14 }}>&ldquo;{picked.note}&rdquo;</span>}
+            </button>
+          )}
         </div>
         <div style={{ flex: "1 1 260px", minWidth: 0 }}>
           <p className="mono" style={{ fontSize: 12.5, letterSpacing: 1.4, color: "var(--gold)", margin: "0 0 10px", textTransform: "uppercase" }}>
