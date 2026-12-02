@@ -15,6 +15,12 @@ type Jar = {
   token: `0x${string}`; recipient: `0x${string}`; creator: `0x${string}`;
   unlockAt: bigint; expiresAt: bigint; cap: bigint; total: bigint; state: number;
 };
+type Quote = {
+  usd: string; at: number; tool: string | null;
+  toAmount: string | null; toAmountMin: string | null; toAmountUSD: string | null;
+  fromAmountWei: string; tx: { to: `0x${string}`; data: `0x${string}`; value?: string };
+};
+const QUOTE_TTL = 45_000;
 type Entry = { who: `0x${string}`; amount: bigint; note: string; block: bigint };
 
 const fmt = (v: bigint) => {
@@ -53,6 +59,10 @@ export default function JarPage() {
   const [amount, setAmount] = useState("0.01");
   const [note, setNote] = useState("");
   const [usd, setUsd] = useState("2");
+  // Live price for the buy, shown before the wallet asks to sign: how much of
+  // the stock the ETH should get, the floor after slippage, and the route.
+  const [quote, setQuote] = useState<Quote | null>(null);
+  const [quoteErr, setQuoteErr] = useState<string | null>(null);
   const [step, setStep] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [missing, setMissing] = useState(false);
@@ -146,15 +156,40 @@ export default function JarPage() {
     await putIn(value);
   }, "Done. Your share is in the jar, and it stays yours until the jar is opened.");
 
-  // Base only: pay in ETH, the existing quote route buys the stock, and the
-  // exact amount that arrived goes into the jar. Not exercised on the local node.
+  const fetchQuote = useCallback(async (ticker: string, dollars: string, from: string): Promise<Quote> => {
+    const r = await fetch(`/api/quote?ticker=${ticker}&usd=${Number(dollars)}&from=${from}`);
+    const q = await r.json();
+    if (!r.ok) throw new Error(q.error ?? "No route for this amount right now.");
+    return { ...q, usd: dollars, at: Date.now() } as Quote;
+  }, []);
+
+  // Refresh the preview shortly after the amount stops changing.
+  const jarToken = jar?.token;
+  useEffect(() => {
+    setQuote(null); setQuoteErr(null);
+    if (JAR_LOCAL || !jarToken || !address || viewOnly !== false) return;
+    const s = stockByAddress(jarToken);
+    const n = Number(usd);
+    if (!s || !(n >= 1 && n <= 25000)) return;
+    let live = true;
+    const t = setTimeout(() => {
+      fetchQuote(s.ticker, usd, address).then(
+        (q) => { if (live) setQuote(q); },
+        (e) => { if (live) setQuoteErr(e instanceof Error ? e.message : "No price right now."); },
+      );
+    }, 600);
+    return () => { live = false; clearTimeout(t); };
+  }, [usd, address, jarToken, viewOnly, fetchQuote]);
+
+  // Base only: pay in ETH, the quote route buys the stock, and the exact
+  // amount that arrived goes into the jar. Not exercised on the local node.
   const buyAndContribute = () => run("Finding the best price…", async () => {
     if (!jar || !address || !pub) return;
     const s = stockByAddress(jar.token);
     if (!s) throw new Error("This stock is not on our shelf.");
-    const r = await fetch(`/api/quote?ticker=${s.ticker}&usd=${Number(usd)}&from=${address}`);
-    const q = await r.json();
-    if (!r.ok) throw new Error(q.error ?? "No route for this amount right now.");
+    // Sign exactly what the page showed, unless it is stale or for another amount.
+    const q = quote && quote.usd === usd && Date.now() - quote.at < QUOTE_TTL ? quote : await fetchQuote(s.ticker, usd, address);
+    setQuote(q);
     const before = balance;
     setStep("Buying the share…");
     // No dataRaw on purpose: Coinbase Wallet declares the dataSuffix capability
@@ -312,6 +347,7 @@ export default function JarPage() {
                     <input value={usd} onChange={(e) => setUsd(e.target.value)} inputMode="decimal" style={{ ...input, marginBottom: 0, maxWidth: 140 }} />
                     <button onClick={buyAndContribute} disabled={busy} style={{ ...btn, opacity: busy ? 0.5 : 1 }}>{step ?? `Buy ${stock.label} and put it in`}</button>
                   </div>
+                  <QuoteLine quote={quote} err={quoteErr} usd={usd} ticker={stock.ticker} />
                   <p style={{ ...small, margin: "8px 0 20px" }}>Two taps in your wallet: buy the stock, then put it in the jar. It stays yours until the jar is opened.</p>
                 </>
               )}
@@ -387,6 +423,25 @@ export default function JarPage() {
         </p>
       )}
     </main>
+  );
+}
+
+function QuoteLine({ quote, err, usd, ticker }: { quote: Quote | null; err: string | null; usd: string; ticker: string }) {
+  const n = Number(usd);
+  const box: React.CSSProperties = { ...small, margin: "10px 0 0", padding: "10px 12px", border: "1px solid var(--line)", borderRadius: 12 };
+  if (!(n >= 1 && n <= 25000)) return <p style={box}>Enter between $1 and $25,000.</p>;
+  if (err) return <p style={{ ...box, color: "#fbbf24" }}>No price right now: {err}</p>;
+  if (!quote || quote.usd !== usd || !quote.toAmount) return <p style={box}>Getting a live price…</p>;
+  const eth = Number(formatUnits(BigInt(quote.fromAmountWei), 18));
+  const got = fmt(BigInt(quote.toAmount));
+  const min = quote.toAmountMin ? fmt(BigInt(quote.toAmountMin)) : null;
+  const worth = quote.toAmountUSD ? ` (about ${money(Number(quote.toAmountUSD))})` : "";
+  return (
+    <p style={box} data-testid="quote-line">
+      You pay {eth.toPrecision(3)} ETH and should get <b style={{ color: "var(--text)" }}>{got} {ticker}</b>{worth}.
+      {min && <> At least {min} {ticker} after 1% slippage; if the price moves more, the swap is cancelled on chain and you keep your ETH (minus gas).</>}
+      {" "}Route: LI.FI{quote.tool ? ` via ${quote.tool}` : ""}, on Base.
+    </p>
   );
 }
 

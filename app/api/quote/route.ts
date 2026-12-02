@@ -58,6 +58,11 @@ export async function GET(req: Request) {
     fromAmountUSD: d.estimate?.fromAmountUSD ?? null,
     toAmountUSD: d.estimate?.toAmountUSD ?? null,
     toAmount: d.estimate?.toAmount ?? null,
+    // The least the swap will deliver after 1% slippage; below it the router
+    // reverts on chain. Shown to the chipper before they sign.
+    toAmountMin: d.estimate?.toAmountMin ?? null,
+    fromAmountWei: String(wei),
+    ethPriceUSD: ethPrice,
     tx: {
       to: d.transactionRequest.to,
       data: attributed,
