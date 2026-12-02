@@ -29,12 +29,16 @@ a { color: inherit; }
   --bg: #f4ead8;
   --card: #fffaf1;
   --card-hover: #fff6e6;
-  --line: #e4d5b8;
-  --text: #2a2118;
-  --muted: #7a6b55;
-  --cream: #2a2118;
+  --line: #d9c39c;
+  --text: #1f1811;
+  --muted: #574836;
+  /* Main button: the ribbon on the gift, the one living colour on the page. */
+  --cream: #8c2f24;
   --ink: #fbf4e6;
-  --gold: #a46f1c;
+  --gold: #7d5212;          /* gold for text: readable on the cream page */
+  --gold-fill: #a46f1c;     /* gold for fills and coins */
+  --dark: #2a1d14;
+  --shadow: 0 1px 0 #fff inset, 0 14px 36px rgba(74,48,20,.14);
   --blue: #0052ff;
   --green: #2f7d4f;
   --serif: var(--font-fraunces), Georgia, serif;
@@ -44,6 +48,9 @@ a { color: inherit; }
   background-color: var(--bg);
   color: var(--text);
   font-family: var(--sans);
+  font-weight: 450;
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
   font-feature-settings: "ss01";
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E"), linear-gradient(to bottom, rgba(244,234,216,0) 0, rgba(244,234,216,0) 28vw, #f4ead8 55.8vw), url(/jar/bg-wide.webp);
   background-size: auto, 100% 55.8vw, 100% auto;
@@ -52,7 +59,7 @@ a { color: inherit; }
 }
 .sj a { color: inherit; }
 .sj ::selection { background: var(--gold); color: var(--ink); }
-.sj .serif { font-family: var(--serif); font-weight: 500; letter-spacing: -0.01em; }
+.sj .serif { font-family: var(--serif); font-weight: 600; letter-spacing: -0.02em; font-variation-settings: "SOFT" 50; }
 .sj .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .sj .wrapx { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 .sj .hero { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; align-items: center; }
@@ -77,11 +84,20 @@ a { color: inherit; }
   .sj .jarside { padding: 24px 16px 18px !important; }
 }
 .sj code { overflow-wrap: anywhere; font-family: var(--mono); }
-.sj main h1 { font-family: var(--serif); font-weight: 500; }
+.sj main h1 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.02em; font-variation-settings: "SOFT" 50; }
+.sj b, .sj strong { font-weight: 650; }
+.sj .btn-cream:hover { filter: brightness(1.08); }
 
 /* Jar photo: light, sparks, float, coins falling in. Everything stops for
    people who ask the system for less motion. */
-.jarphoto { background: #f3e7cf url(/jar/bg-tall.webp) center / cover no-repeat; }
+.jarphoto { background: transparent; }
+/* A soft pool of warm light behind the jar, like light from an opened box.
+   It breathes in place; it never moves with the jar. */
+.jp-glow { position: absolute; left: 8%; right: 8%; top: 10%; bottom: 6%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,226,160,.85), rgba(255,214,140,.35) 55%, rgba(255,214,140,0) 100%); animation: jp-breathe 6s ease-in-out infinite; pointer-events: none; }
+@keyframes jp-breathe { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+.jp-shadow { position: absolute; left: 32%; right: 32%; bottom: 7%; height: 3.4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(74,48,20,.32), rgba(74,48,20,0)); pointer-events: none; }
+.jp-shadow-anim { animation: jp-shadow 5.5s ease-in-out infinite; }
+@keyframes jp-shadow { 0%, 100% { transform: scaleX(1); opacity: .9; } 50% { transform: scaleX(.88); opacity: .55; } }
 .jp-rays { position: absolute; inset: -20%; background: conic-gradient(from 180deg at 50% 92%, rgba(255,236,190,0) 0deg, rgba(255,236,190,.55) 12deg, rgba(255,236,190,0) 24deg, rgba(255,236,190,.4) 40deg, rgba(255,236,190,0) 58deg, rgba(255,236,190,.45) 80deg, rgba(255,236,190,0) 100deg); mix-blend-mode: screen; animation: jp-rays 24s linear infinite; transform-origin: 50% 92%; pointer-events: none; }
 @keyframes jp-rays { from { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } to { transform: rotate(-8deg); } }
 .jp-sparks { position: absolute; inset: 0; pointer-events: none; }
@@ -98,4 +114,4 @@ a { color: inherit; }
 .jp-burst { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; box-shadow: 0 0 60px 40px rgba(255,220,140,.75); animation: jp-glow 2.4s ease-in-out infinite; pointer-events: none; }
 .jp-return { animation: jp-ret 3.2s ease-in-out infinite; }
 @keyframes jp-ret { 0% { translate: 0 30%; opacity: 0; } 25% { opacity: 1; } 75% { opacity: 1; } 100% { translate: 0 -40%; opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .jp-return,.jp-rays, .jp-sparks i, .jp-float, .jp-drop, .jp-rise, .jp-slot, .jp-burst { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .jp-glow, .jp-shadow-anim, .jp-return,.jp-rays, .jp-sparks i, .jp-float, .jp-drop, .jp-rise, .jp-slot, .jp-burst { animation: none !important; } }

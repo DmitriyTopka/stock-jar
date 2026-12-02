@@ -15,6 +15,9 @@ type State = "collecting" | "opened" | "refunding";
 
 import { W, H, CLIP, TAG, SLOT, heap, px, py } from "@/lib/jarLayout";
 
+// The opened jar is also cut out of its background.
+const cutOpened = true;
+
 export default function JarPhoto({ coins, state, ticker, tag, onPick, returning = 0, ready = true }: {
   coins: JarCoin[];
   // False while the contributions are still loading.
@@ -50,10 +53,13 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick, returning 
   const opened = state === "opened";
   // Each stock has its own coin, generated once: its colours and its ticker,
   // never a company logo.
+  // The jar is cut out of its background, so only the jar floats and tilts;
+  // the light behind it stays put.
+  const jarSrc = opened ? (cutOpened ? "/jar/jar-opened-cut.webp" : "/jar/jar-opened.webp") : "/jar/jar-empty-cut.webp";
   const coinSrc = ["AAPL", "NVDA", "META", "GOOGL"].includes(ticker) ? `/jar/coin-${ticker}.webp` : "/jar/coin.webp";
 
   const onMove = (e: React.PointerEvent) => {
-    if (reduce) return;
+    if (reduce || e.pointerType !== "mouse") return;
     const r = box.current?.getBoundingClientRect();
     if (!r) return;
     const nx = (e.clientX - r.left) / r.width - 0.5;
@@ -65,15 +71,16 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick, returning 
     <div ref={box} className="jarphoto" onPointerMove={onMove} onPointerLeave={() => setTilt({ x: 0, y: 0 })}
       onClick={() => onPick?.(null)}
       style={{ position: "relative", width: "100%", aspectRatio: `${W} / ${H}`, perspective: 1100, overflow: "hidden", touchAction: "pan-y" }}>
-      {/* light behind the jar */}
-      <div aria-hidden className="jp-rays" />
-      <div aria-hidden className="jp-sparks">{Array.from({ length: 18 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i * 0.7) % 6}s`, animationDuration: `${5 + (i % 5)}s` }} />)}</div>
+      {/* light behind the jar: it stays where it is, only the jar moves */}
+      <div aria-hidden className="jp-glow" />
+      <div aria-hidden className={reduce ? "jp-shadow" : "jp-shadow jp-shadow-anim"} />
+      <div aria-hidden className="jp-sparks">{Array.from({ length: 10 }, (_, i) => <i key={i} style={{ left: `${(i * 37) % 100}%`, animationDelay: `${(i * 0.7) % 6}s`, animationDuration: `${5 + (i % 5)}s` }} />)}</div>
 
       <div className={reduce ? "" : "jp-float"} style={{ position: "absolute", inset: 0 }}>
         <div style={{ position: "absolute", inset: 0, transformStyle: "preserve-3d", transition: "transform 0.5s cubic-bezier(.2,.8,.2,1)", transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}>
           {/* 1. the jar photo */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={opened ? "/jar/jar-opened.webp" : "/jar/jar-empty.webp"} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", userSelect: "none" }} />
+          <img src={jarSrc} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", userSelect: "none" }} />
 
           {/* 2. coins, one per contribution */}
           {!opened && <div style={{ position: "absolute", inset: 0, clipPath: CLIP }}>
@@ -95,8 +102,6 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick, returning 
 </button>
               );
             })}
-            {/* the glass veil: makes the coins sit behind the glass */}
-            <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "linear-gradient(90deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 14%, rgba(255,255,255,0) 86%, rgba(255,255,255,.18) 100%)" }} />
           </div>}
 
           {/* coins on their way back to the people who put them in */}
@@ -111,7 +116,9 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick, returning 
 
           {/* 3. the tag stays in front of the coins */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={opened ? "/jar/jar-opened.webp" : "/jar/jar-empty.webp"} alt="" aria-hidden draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", clipPath: TAG, pointerEvents: "none" }} />
+          {/* the front of the glass again, faintly, so its reflections sit over the coins */}
+          {!opened && <img src={jarSrc} alt="" aria-hidden draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", clipPath: CLIP, opacity: 0.32, pointerEvents: "none" }} />}
+          <img src={jarSrc} alt="" aria-hidden draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", clipPath: TAG, pointerEvents: "none" }} />
           <div aria-hidden style={{ position: "absolute", left: px(735), top: py(585), width: px(150), transform: "rotate(-13.5deg)", transformOrigin: "left top", textAlign: "center", color: "#2a241b", pointerEvents: "none", containerType: "inline-size" }}>
             <div style={{ fontFamily: "var(--font-fraunces), Georgia, serif", fontStyle: "italic", fontSize: "17cqw", lineHeight: 1.08, overflowWrap: "anywhere" }}>For {tag.to.length > 14 ? tag.to.slice(0, 13) + "…" : tag.to}</div>
             <div style={{ fontFamily: "var(--font-geist-mono), monospace", fontSize: "11.5cqw", color: "#7a6a52", marginTop: "6cqw" }}>{tag.date}</div>
