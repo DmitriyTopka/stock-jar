@@ -66,6 +66,7 @@ a { color: inherit; }
 .sj .states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
 .sj .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
 .sj .fcols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
+.sj .navx { gap: 22px; }
 .sj .navx a { text-decoration: none; color: var(--muted); }
 .sj .navx a:hover { color: var(--text); }
 .sj .btn-cream { background: var(--cream); color: var(--ink); border: none; border-radius: 999px; padding: 14px 24px; font-size: 16px; font-weight: 600; text-decoration: none; display: inline-block; }
@@ -79,6 +80,11 @@ a { color: inherit; }
   .sj .navx .hide-sm { display: none; }
 }
 .sj svg { max-width: 100%; height: auto; }
+/* Phones: the header keeps logo, language and Start a jar; Proof stays in the footer. */
+@media (max-width: 480px) {
+  .sj .navx { gap: 10px; }
+  .sj .navx .hide-xs { display: none; }
+}
 .sj .proofline { overflow-wrap: anywhere; }
 @media (max-width: 860px) {
   .sj .jarside { padding: 24px 16px 18px !important; }

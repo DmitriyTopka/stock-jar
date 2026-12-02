@@ -1,0 +1,1282 @@
+[
+  {
+    "key": "Stock Jar home",
+    "where": "header / footer (every jar and proof page)",
+    "note": "screen reader label, not visible"
+  },
+  {
+    "key": "How it works",
+    "where": "header / footer (every jar and proof page)",
+    "note": ""
+  },
+  {
+    "key": "Proof",
+    "where": "header / footer (every jar and proof page); proof page /proof",
+    "note": "heading"
+  },
+  {
+    "key": "Start a jar",
+    "where": "header / footer (every jar and proof page); home /jar",
+    "note": "button, keep short; heading"
+  },
+  {
+    "key": "Language: {name}",
+    "where": "header / footer (every jar and proof page)",
+    "note": "screen reader label, not visible; keep {name} as is"
+  },
+  {
+    "key": "Language",
+    "where": "header / footer (every jar and proof page)",
+    "note": "screen reader label, not visible"
+  },
+  {
+    "key": "Built on Base. The jar contract has no owner and no admin key: nobody, including the person who built it, can move what is in a jar.",
+    "where": "header / footer (every jar and proof page)",
+    "note": ""
+  },
+  {
+    "key": "Stocks are Coinbase Tokenized Stocks (AAPLc and others), available to eligible people outside the United States. Not investment advice. This site never holds your money or your keys. Stock Jar has no token.",
+    "where": "header / footer (every jar and proof page)",
+    "note": ""
+  },
+  {
+    "key": "Check it",
+    "where": "header / footer (every jar and proof page)",
+    "note": ""
+  },
+  {
+    "key": "Contract on Basescan",
+    "where": "header / footer (every jar and proof page)",
+    "note": ""
+  },
+  {
+    "key": "Live proof",
+    "where": "header / footer (every jar and proof page)",
+    "note": ""
+  },
+  {
+    "key": "Source on Sourcify",
+    "where": "header / footer (every jar and proof page)",
+    "note": ""
+  },
+  {
+    "key": "Talk to the builder",
+    "where": "header / footer (every jar and proof page)",
+    "note": ""
+  },
+  {
+    "key": "{handle} on X",
+    "where": "header / footer (every jar and proof page)",
+    "note": "keep {handle} as is"
+  },
+  {
+    "key": "Gift a single share",
+    "where": "header / footer (every jar and proof page)",
+    "note": ""
+  },
+  {
+    "key": "Contribution {n}",
+    "where": "jar picture",
+    "note": "screen reader label, not visible; keep {n} as is"
+  },
+  {
+    "key": "For {name}",
+    "where": "jar picture; jar page /jar/[id]",
+    "note": "keep {name} as is"
+  },
+  {
+    "key": "Give the jar a name people will recognise, like “Masha turns 10”.",
+    "where": "home /jar",
+    "note": "error message; example name, may be swapped for a local name"
+  },
+  {
+    "key": "The recipient needs a wallet address on Base (0x…).",
+    "where": "home /jar",
+    "note": "error message"
+  },
+  {
+    "key": "Checking the recipient can receive this stock…",
+    "where": "home /jar",
+    "note": "progress status, shown inside the button while the wallet works; keep short"
+  },
+  {
+    "key": "Creating the jar…",
+    "where": "home /jar",
+    "note": "progress status, shown inside the button while the wallet works; keep short"
+  },
+  {
+    "key": "Masha turns 10",
+    "where": "home /jar",
+    "note": "input placeholder; example name, may be swapped for a local name"
+  },
+  {
+    "key": "Group gifts on Base",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "Chip in on real stock, together.",
+    "where": "home /jar",
+    "note": "heading"
+  },
+  {
+    "key": "Friends each put a few dollars of Apple, Nvidia, Alphabet or Meta stock into one jar for someone they love. It opens on the day you pick. If it never reaches them, everyone takes their own part back.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "See how it ends",
+    "where": "home /jar",
+    "note": "button, keep short"
+  },
+  {
+    "key": "Your part stays yours until they open it.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "contract {address} · verified · no admin key · {proof}",
+    "where": "home /jar",
+    "note": "keep {address}, {proof} as is"
+  },
+  {
+    "key": "live proof",
+    "where": "home /jar; jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "{jars}, {people} so far",
+    "where": "home /jar",
+    "note": "keep {jars}, {people} as is"
+  },
+  {
+    "key": "{count} jar",
+    "where": "home /jar",
+    "note": "plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object; keep {count} as is"
+  },
+  {
+    "key": "{count} jars",
+    "where": "home /jar",
+    "note": "plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object; keep {count} as is"
+  },
+  {
+    "key": "{count} person",
+    "where": "home /jar; proof page /proof",
+    "note": "plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object; keep {count} as is"
+  },
+  {
+    "key": "{count} people",
+    "where": "home /jar; proof page /proof",
+    "note": "plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object; keep {count} as is"
+  },
+  {
+    "key": "EXAMPLE JAR",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "One coin for every friend who chips in. The tag fills in as you start yours.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "One jar, three ways it can end",
+    "where": "home /jar",
+    "note": "heading"
+  },
+  {
+    "key": "Nobody holds the money in between. The jar does, and it only ever lets the stock go one of two ways.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "The jar contract is not deployed on this network yet.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "See every jar and the live checks",
+    "where": "home /jar",
+    "note": "button, keep short"
+  },
+  {
+    "key": "Connect wallet to start a jar",
+    "where": "home /jar",
+    "note": "button, keep short"
+  },
+  {
+    "key": "Open in Coinbase Wallet",
+    "where": "home /jar; jar page /jar/[id]",
+    "note": "button, keep short"
+  },
+  {
+    "key": "Other wallet",
+    "where": "home /jar; jar page /jar/[id]",
+    "note": "button, keep short"
+  },
+  {
+    "key": "Starting a jar needs a wallet on Base. Coinbase Wallet and the Base app both work.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "What is it for",
+    "where": "home /jar",
+    "note": "form label (shown in capitals by CSS)"
+  },
+  {
+    "key": "Who receives it (their wallet on Base)",
+    "where": "home /jar",
+    "note": "form label (shown in capitals by CSS)"
+  },
+  {
+    "key": "Which company",
+    "where": "home /jar",
+    "note": "form label (shown in capitals by CSS)"
+  },
+  {
+    "key": "Opens on",
+    "where": "home /jar",
+    "note": "form label (shown in capitals by CSS)"
+  },
+  {
+    "key": "If nobody opens it, parts go back after",
+    "where": "home /jar",
+    "note": "form label (shown in capitals by CSS)"
+  },
+  {
+    "key": "{count} day",
+    "where": "home /jar",
+    "note": "plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object; keep {count} as is"
+  },
+  {
+    "key": "{count} days",
+    "where": "home /jar",
+    "note": "plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object; keep {count} as is"
+  },
+  {
+    "key": "Limit, in shares",
+    "where": "home /jar",
+    "note": "form label (shown in capitals by CSS)"
+  },
+  {
+    "key": "Create the jar",
+    "where": "home /jar",
+    "note": "button, keep short"
+  },
+  {
+    "key": "You don't put anything in by creating it, and you get no control over the money after. Nobody can open the jar early, including you.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "The jar is ready. Send this link to the family chat:",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "Anyone with the link can add to the jar. Only the recipient can open it.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "Open the jar page",
+    "where": "home /jar",
+    "note": "button, keep short"
+  },
+  {
+    "key": "What you need",
+    "where": "home /jar",
+    "note": "heading"
+  },
+  {
+    "key": "A wallet on Base. Coinbase Wallet or the Base app both work, and setting one up takes about five minutes.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "About $3 of ETH on Base for each friend who chips in. The page buys the stock with it and shows the exact amount before anyone signs.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "Your friend's wallet address on Base, for the person the jar is for.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "New to wallets? {link}, add a few dollars of ETH on Base, then open this page from inside it.",
+    "where": "home /jar",
+    "note": "keep {link} as is"
+  },
+  {
+    "key": "Get Coinbase Wallet",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "Who holds the money",
+    "where": "home /jar",
+    "note": "heading"
+  },
+  {
+    "key": "The contract does. Not me.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "Every part sits in one public contract on Base and still counts as yours until the jar is opened. It has no owner and no admin key, so the person who built Stock Jar can't touch it either. Anyone can read the code and every jar on Basescan.",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "contract",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "source",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "verified on Basescan and Sourcify",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "owner",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "none",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "admin key",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "stock",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "Coinbase Tokenized Stocks (AAPLc and others)",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "checks",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "read live from Base mainnet",
+    "where": "home /jar",
+    "note": ""
+  },
+  {
+    "key": "Questions people ask",
+    "where": "home /jar",
+    "note": "heading"
+  },
+  {
+    "key": "COLLECTING",
+    "where": "home /jar, how it ends",
+    "note": "step label in capitals"
+  },
+  {
+    "key": "OPENED",
+    "where": "home /jar, how it ends",
+    "note": "step label in capitals"
+  },
+  {
+    "key": "RETURNED",
+    "where": "home /jar, how it ends",
+    "note": "step label in capitals"
+  },
+  {
+    "key": "Friends chip in",
+    "where": "home /jar, how it ends",
+    "note": "card title"
+  },
+  {
+    "key": "They open it on the day",
+    "where": "home /jar, how it ends",
+    "note": "card title"
+  },
+  {
+    "key": "Or everyone gets their part back",
+    "where": "home /jar, how it ends",
+    "note": "card title"
+  },
+  {
+    "key": "Anyone with the link adds their part with a note. Until the day, each part still belongs to the person who put it in.",
+    "where": "home /jar, how it ends",
+    "note": "card text"
+  },
+  {
+    "key": "On the date you picked, the person it is for opens the jar and the stock lands in their wallet.",
+    "where": "home /jar, how it ends",
+    "note": "card text"
+  },
+  {
+    "key": "If it can't reach them, or nobody opens it by its last day, each part goes back only to whoever put it in.",
+    "where": "home /jar, how it ends",
+    "note": "card text"
+  },
+  {
+    "key": "Who holds the money until the jar opens?",
+    "where": "home /jar, FAQ",
+    "note": "question"
+  },
+  {
+    "key": "Nobody. Each part sits in the jar contract and still counts as yours until the recipient opens the jar. The contract has no owner and no admin key, so neither we nor the person who started the jar can take it out.",
+    "where": "home /jar, FAQ",
+    "note": "answer"
+  },
+  {
+    "key": "What if the person never opens it, or can't receive it?",
+    "where": "home /jar, FAQ",
+    "note": "question"
+  },
+  {
+    "key": "Every jar has a last day. After it, or as soon as the stock's own rules say the recipient can't hold it, anyone can switch the jar to returns, and each part goes back only to the wallet that put it in.",
+    "where": "home /jar, FAQ",
+    "note": "answer"
+  },
+  {
+    "key": "Is it real stock?",
+    "where": "home /jar, FAQ",
+    "note": "question"
+  },
+  {
+    "key": "It's a Coinbase Tokenized Stock on Base (AAPLc for Apple, and so on), issued by Coinbase. It is available to eligible users outside the United States only, and the token itself checks who may receive it.",
+    "where": "home /jar, FAQ",
+    "note": "answer"
+  },
+  {
+    "key": "What does it cost?",
+    "where": "home /jar, FAQ",
+    "note": "question"
+  },
+  {
+    "key": "Starting a jar costs only the Base network fee, usually under one cent. Chipping in costs the stock you buy plus the swap and network fees, which your wallet shows before you sign. We take nothing.",
+    "where": "home /jar, FAQ",
+    "note": "answer"
+  },
+  {
+    "key": "What does the person get, and can they sell it?",
+    "where": "home /jar, FAQ",
+    "note": "question"
+  },
+  {
+    "key": "Real tokenized stock in their own wallet, for example AAPLc for Apple, issued by Coinbase. They can hold it or sell it from the same wallet, as the stock's own rules allow where they live.",
+    "where": "home /jar, FAQ",
+    "note": "answer"
+  },
+  {
+    "key": "My friend lives in the United States. Can they join?",
+    "where": "home /jar, FAQ",
+    "note": "question"
+  },
+  {
+    "key": "They can open the jar page and see everything, but they can't chip in or receive the stock. That rule comes from the stock itself, not from us: Coinbase Tokenized Stocks are not offered to people in the US.",
+    "where": "home /jar, FAQ",
+    "note": "answer"
+  },
+  {
+    "key": "Which wallet do I need?",
+    "where": "home /jar, FAQ",
+    "note": "question"
+  },
+  {
+    "key": "Any wallet on Base: Coinbase Wallet, the Base app, MetaMask or Rabby. You pay in ETH on Base; the page buys the stock and puts it in the jar.",
+    "where": "home /jar, FAQ",
+    "note": "answer"
+  },
+  {
+    "key": "Letting the jar take your share…",
+    "where": "jar page /jar/[id]",
+    "note": "progress status, shown inside the button while the wallet works; keep short"
+  },
+  {
+    "key": "Putting it in the jar…",
+    "where": "jar page /jar/[id]",
+    "note": "progress status, shown inside the button while the wallet works; keep short"
+  },
+  {
+    "key": "Preparing…",
+    "where": "jar page /jar/[id]",
+    "note": "progress status, shown inside the button while the wallet works; keep short"
+  },
+  {
+    "key": "You hold {amount} of this stock. Buy some first, or put in less.",
+    "where": "jar page /jar/[id]",
+    "note": "error message; keep {amount} as is"
+  },
+  {
+    "key": "Done. Your part is in the jar, and it stays yours until the jar is opened.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Finding the best price…",
+    "where": "jar page /jar/[id]",
+    "note": "progress status, shown inside the button while the wallet works; keep short"
+  },
+  {
+    "key": "This stock is not on our shelf.",
+    "where": "jar page /jar/[id]",
+    "note": "error message"
+  },
+  {
+    "key": "Buying the share…",
+    "where": "jar page /jar/[id]",
+    "note": "progress status, shown inside the button while the wallet works; keep short"
+  },
+  {
+    "key": "The purchase did not arrive. Nothing was put in the jar.",
+    "where": "jar page /jar/[id]",
+    "note": "error message"
+  },
+  {
+    "key": "Bought and put in the jar. It stays yours until the jar is opened.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Opening…",
+    "where": "jar page /jar/[id]",
+    "note": "progress status, shown inside the button while the wallet works; keep short"
+  },
+  {
+    "key": "Opened. Everything in the jar is now in your wallet.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Switching the jar to returns…",
+    "where": "jar page /jar/[id]",
+    "note": "progress status, shown inside the button while the wallet works; keep short"
+  },
+  {
+    "key": "The jar now returns every part to the person who put it in.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Returning…",
+    "where": "jar page /jar/[id]",
+    "note": "progress status, shown inside the button while the wallet works; keep short"
+  },
+  {
+    "key": "Returned to {who}.",
+    "where": "jar page /jar/[id]",
+    "note": "keep {who} as is"
+  },
+  {
+    "key": "No jar here",
+    "where": "jar page /jar/[id]",
+    "note": "heading"
+  },
+  {
+    "key": "Check the link, or {link}.",
+    "where": "jar page /jar/[id]",
+    "note": "shown when the jar id does not exist; keep {link} as is"
+  },
+  {
+    "key": "start one",
+    "where": "jar page /jar/[id]",
+    "note": "link text inside 'Check the link, or {link}.'"
+  },
+  {
+    "key": "Loading the jar…",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Not a stock we recognise",
+    "where": "jar page /jar/[id]",
+    "note": "heading"
+  },
+  {
+    "key": "This jar holds a token at {token} that is not one of the Coinbase tokenized stocks we list. It may be a look-alike. Do not put anything in it.",
+    "where": "jar page /jar/[id]",
+    "note": "keep {token} as is"
+  },
+  {
+    "key": "Start a jar with a real stock",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Be the first to chip in · opens {date}",
+    "where": "jar page /jar/[id]",
+    "note": "keep {date} as is"
+  },
+  {
+    "key": "{count} coin = {count} contribution",
+    "where": "jar page /jar/[id]",
+    "note": "plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object; keep {count} as is"
+  },
+  {
+    "key": "{count} coins = {count} contributions",
+    "where": "jar page /jar/[id]",
+    "note": "plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object; keep {count} as is"
+  },
+  {
+    "key": "drag to turn, tap a coin",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "tap a coin",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "put in {amount}",
+    "where": "jar page /jar/[id]",
+    "note": "keep {amount} as is"
+  },
+  {
+    "key": "{money} in {stock} today",
+    "where": "jar page /jar/[id]",
+    "note": "keep {money}, {stock} as is"
+  },
+  {
+    "key": "{count} contributions",
+    "where": "jar page /jar/[id]",
+    "note": "plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object; keep {count} as is"
+  },
+  {
+    "key": "{stock} stock jar",
+    "where": "jar page /jar/[id]",
+    "note": "keep {stock} as is"
+  },
+  {
+    "key": "local test network",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Started by {name}",
+    "where": "jar page /jar/[id]",
+    "note": "keep {name} as is"
+  },
+  {
+    "key": "of {stock} given",
+    "where": "jar page /jar/[id]",
+    "note": "short caption under a number; keep {stock} as is"
+  },
+  {
+    "key": "of {stock} still to return",
+    "where": "jar page /jar/[id]",
+    "note": "short caption under a number; keep {stock} as is"
+  },
+  {
+    "key": "of {stock} inside",
+    "where": "jar page /jar/[id]",
+    "note": "short caption under a number; keep {stock} as is"
+  },
+  {
+    "key": "person chipped in",
+    "where": "jar page /jar/[id]",
+    "note": "short caption under a number; plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object"
+  },
+  {
+    "key": "people chipped in",
+    "where": "jar page /jar/[id]",
+    "note": "short caption under a number; plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object"
+  },
+  {
+    "key": "opened",
+    "where": "jar page /jar/[id]; proof page /proof; proof page /proof, list of jars",
+    "note": "short caption under a number; jar state, lower case"
+  },
+  {
+    "key": "returning",
+    "where": "jar page /jar/[id]",
+    "note": "short caption under a number"
+  },
+  {
+    "key": "past its last day",
+    "where": "jar page /jar/[id]",
+    "note": "short caption under a number"
+  },
+  {
+    "key": "ready to open",
+    "where": "jar page /jar/[id]",
+    "note": "short caption under a number"
+  },
+  {
+    "key": "opens",
+    "where": "jar page /jar/[id]",
+    "note": "short caption under a number"
+  },
+  {
+    "key": "status",
+    "where": "jar page /jar/[id]",
+    "note": "short caption under a number"
+  },
+  {
+    "key": "last day to open · after it, everyone gets their part back",
+    "where": "jar page /jar/[id]",
+    "note": "short caption under a number"
+  },
+  {
+    "key": "Opened by {name}. The stock is theirs now.",
+    "where": "jar page /jar/[id]",
+    "note": "keep {name} as is"
+  },
+  {
+    "key": "This jar could not reach its recipient, so every part goes back to whoever put it in. Nobody else can take it.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Until {name} opens it, every part still belongs to the person who put it in.",
+    "where": "jar page /jar/[id]",
+    "note": "keep {name} as is"
+  },
+  {
+    "key": "If the stock's own rules don't let {name} receive it, or nobody opens the jar by {date}, everyone takes their own part back. No admin can move the money.",
+    "where": "jar page /jar/[id]",
+    "note": "keep {date}, {name} as is"
+  },
+  {
+    "key": "The stock's own rules no longer allow sending it to this recipient.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Nobody has chipped in yet.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Just started. One friend so far.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "A jar fills up when the link goes round the family chat.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Link copied",
+    "where": "jar page /jar/[id]",
+    "note": "button, keep short"
+  },
+  {
+    "key": "Copy link to invite",
+    "where": "jar page /jar/[id]",
+    "note": "button, keep short"
+  },
+  {
+    "key": "Your money sits in a public contract, not with us.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Nobody, including us, can move it. Your part stays yours until they open it.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Check it yourself",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Copy link",
+    "where": "jar page /jar/[id]",
+    "note": "button, keep short"
+  },
+  {
+    "key": "See the proof",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Connect wallet to chip in",
+    "where": "jar page /jar/[id]",
+    "note": "button, keep short"
+  },
+  {
+    "key": "You pay in ETH on Base; the page buys {stock} stock and puts it in the jar in one go. You need a wallet on Base with a few dollars of ETH.",
+    "where": "jar page /jar/[id]",
+    "note": "keep {stock} as is"
+  },
+  {
+    "key": "Is this jar for you?",
+    "where": "jar page /jar/[id]",
+    "note": "expandable question"
+  },
+  {
+    "key": "It opens on {date} for the wallet {name}. On that day, come back to this page with that wallet (Coinbase Wallet or the Base app) and press Open. The stock lands in your wallet. Until then you don't need to do anything.",
+    "where": "jar page /jar/[id]",
+    "note": "keep {date}, {name} as is"
+  },
+  {
+    "key": "Chip in",
+    "where": "jar page /jar/[id]",
+    "note": "heading"
+  },
+  {
+    "key": "A few words for them (stays on chain for good)",
+    "where": "jar page /jar/[id]",
+    "note": "form label (shown in capitals by CSS)"
+  },
+  {
+    "key": "Happy birthday! For your first car",
+    "where": "jar page /jar/[id]",
+    "note": "input placeholder"
+  },
+  {
+    "key": "How much, in dollars (paid in ETH)",
+    "where": "jar page /jar/[id]",
+    "note": "form label (shown in capitals by CSS)"
+  },
+  {
+    "key": "Buy {stock} and put it in",
+    "where": "jar page /jar/[id]",
+    "note": "button, keep short; keep {stock} as is"
+  },
+  {
+    "key": "Two taps in your wallet: buy the stock, then put it in the jar. It stays yours until the jar is opened.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Already hold {ticker}? Put it in directly",
+    "where": "jar page /jar/[id]",
+    "note": "expandable question; keep {ticker} as is"
+  },
+  {
+    "key": "How much of a share · you hold {amount}",
+    "where": "jar page /jar/[id]",
+    "note": "form label (shown in capitals by CSS); keep {amount} as is"
+  },
+  {
+    "key": "Put it in",
+    "where": "jar page /jar/[id]",
+    "note": "button, keep short"
+  },
+  {
+    "key": "Open my jar",
+    "where": "jar page /jar/[id]",
+    "note": "button, keep short"
+  },
+  {
+    "key": "Return everyone's parts",
+    "where": "jar page /jar/[id]",
+    "note": "button, keep short"
+  },
+  {
+    "key": "Returning parts",
+    "where": "jar page /jar/[id]",
+    "note": "heading"
+  },
+  {
+    "key": "Anyone can press these. The parts only ever go to the person who put them in.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Return",
+    "where": "jar page /jar/[id]",
+    "note": "button, keep short"
+  },
+  {
+    "key": "You're a co-owner of {title}: {amount}.",
+    "where": "jar page /jar/[id]",
+    "note": "keep {amount}, {title} as is"
+  },
+  {
+    "key": "Copy the jar link",
+    "where": "jar page /jar/[id]",
+    "note": "button, keep short"
+  },
+  {
+    "key": "Start a jar for someone you know",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Who chipped in",
+    "where": "jar page /jar/[id]",
+    "note": "heading"
+  },
+  {
+    "key": "Nobody yet. Be the first.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Every number on this page is read from Base. The jar contract is {verified} and has no owner or admin key. {proof}.",
+    "where": "jar page /jar/[id]",
+    "note": "keep {proof}, {verified} as is"
+  },
+  {
+    "key": "open source and verified on Basescan",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "How we prove it",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Test jar: the builder made it to check the live path. It is not counted as real use.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Enter between $1 and $25,000.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "No price right now: {reason}",
+    "where": "jar page /jar/[id]",
+    "note": "keep {reason} as is"
+  },
+  {
+    "key": "Getting a live price…",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "(about {money})",
+    "where": "jar page /jar/[id]",
+    "note": "keep {money} as is"
+  },
+  {
+    "key": "You pay {eth} ETH and should get {amount}{worth}.",
+    "where": "jar page /jar/[id]",
+    "note": "keep {amount}, {eth}, {worth} as is"
+  },
+  {
+    "key": "At least {min} {ticker} after 1% slippage; if the price moves more, the swap is cancelled on chain and you keep your ETH (minus gas).",
+    "where": "jar page /jar/[id]",
+    "note": "keep {min}, {ticker} as is"
+  },
+  {
+    "key": "Route: LI.FI via {tool}, on Base.",
+    "where": "jar page /jar/[id]",
+    "note": "keep {tool} as is"
+  },
+  {
+    "key": "Route: LI.FI, on Base.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "last close",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "About the same as the real share: you pay about {per} per share, Nasdaq price was {ref} ({at}).",
+    "where": "jar page /jar/[id]",
+    "note": "keep {at}, {per}, {ref} as is"
+  },
+  {
+    "key": "{pct}% above the real share: you pay about {per} per share, Nasdaq price was {ref} ({at}).",
+    "where": "jar page /jar/[id]",
+    "note": "keep {at}, {pct}, {per}, {ref} as is"
+  },
+  {
+    "key": "{pct}% below the real share: you pay about {per} per share, Nasdaq price was {ref} ({at}).",
+    "where": "jar page /jar/[id]",
+    "note": "keep {at}, {pct}, {per}, {ref} as is"
+  },
+  {
+    "key": "Everything on this page is read from Base mainnet when you load it. Test jars are shown but never counted.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "The public Base RPC is busy right now, so the jar numbers could not be read. Reload in a minute.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "Real use",
+    "where": "proof page /proof",
+    "note": "heading"
+  },
+  {
+    "key": "jars",
+    "where": "proof page /proof",
+    "note": "short caption under a number; plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object"
+  },
+  {
+    "key": "wallets chipped in",
+    "where": "proof page /proof",
+    "note": "short caption under a number; plural: the value can be an object of forms {\"one\",\"few\",\"many\",\"other\"} picked by {count}; give the singular and plural key the same object"
+  },
+  {
+    "key": "put in, at today's price",
+    "where": "proof page /proof",
+    "note": "short caption under a number"
+  },
+  {
+    "key": "returned to everyone",
+    "where": "proof page /proof; proof page /proof, list of jars",
+    "note": "short caption under a number; jar state, lower case"
+  },
+  {
+    "key": "What Base asked for (idea 1.4)",
+    "where": "proof page /proof",
+    "note": "heading"
+  },
+  {
+    "key": "Create, send, claim.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "Anyone starts a jar, shares one link, the recipient opens it on the day.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "Opened jar #{id}",
+    "where": "proof page /proof",
+    "note": "keep {id} as is"
+  },
+  {
+    "key": "First opening is scheduled; it will be linked here.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "Who owns it before acceptance.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "Until the jar is opened, every share belongs to the person who put it in ({code} in the contract).",
+    "where": "proof page /proof",
+    "note": "keep {code} as is"
+  },
+  {
+    "key": "Ineligible recipient refunds cleanly.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "Live check on real Apple stock (AAPLc) right now: a sanctioned wallet ({wallet}, OFAC list) gets {blocked}; an ordinary wallet gets {normal}.",
+    "where": "proof page /proof",
+    "note": "keep {blocked}, {normal}, {wallet} as is"
+  },
+  {
+    "key": "accepted (unexpected)",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "accepted",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "The jar asks the stock's own policy registry, so the rule is Coinbase's, not ours. If a recipient becomes ineligible later, the jar switches to returns.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "Expired jar refunds cleanly.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "If nobody opens it by its last day, anyone can switch the jar to returns, and each share goes back only to whoever put it in.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "Returned jar #{id}",
+    "where": "proof page /proof",
+    "note": "keep {id} as is"
+  },
+  {
+    "key": "First live return is scheduled; it will be linked here.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "The contract",
+    "where": "proof page /proof",
+    "note": "heading"
+  },
+  {
+    "key": "StockJar at {address}, source verified on Basescan (exact match) and {sourcify}.",
+    "where": "proof page /proof",
+    "note": "keep {address}, {sourcify} as is"
+  },
+  {
+    "key": "Deployed in {block}, during the contest. No owner, no admin, no upgrade proxy.",
+    "where": "proof page /proof",
+    "note": "keep {block} as is"
+  },
+  {
+    "key": "block {number}",
+    "where": "proof page /proof",
+    "note": "keep {number} as is"
+  },
+  {
+    "key": "Buying with ETH routes through LI.FI and is tagged with our Base Builder Code (ERC-8021).",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "Every jar",
+    "where": "proof page /proof",
+    "note": "heading"
+  },
+  {
+    "key": "No jars yet.",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "test",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "for {name} · {ticker} · opens {date}",
+    "where": "proof page /proof",
+    "note": "keep {date}, {name}, {ticker} as is"
+  },
+  {
+    "key": "unknown token",
+    "where": "proof page /proof",
+    "note": ""
+  },
+  {
+    "key": "Read at {date}.",
+    "where": "proof page /proof",
+    "note": "keep {date} as is"
+  },
+  {
+    "key": "collecting",
+    "where": "proof page /proof, list of jars",
+    "note": "jar state, lower case"
+  },
+  {
+    "key": "This person can't receive tokenized stocks (the stock's own rules say no), so the jar can't be made for them.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "The opening date must be in the future and the last day after it.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "The amount must be above zero.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "That would go over the jar's limit.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "The jar has already reached its opening day, so it no longer takes new shares.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "Not yet. The jar opens on its date.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "The last day to open this jar has passed. Everyone can take their part back.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "Only the person the jar is for can open it.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "This jar is already opened or returning shares.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "Transfers of this stock are paused right now by its issuer. Try again later, nothing is lost.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "The jar is still on track, so there is nothing to return yet.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "There is nothing of yours left in this jar.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "The stock refused the transfer.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "You cancelled it in the wallet.",
+    "where": "error after a wallet action (lib/jar.ts)",
+    "note": "error message"
+  },
+  {
+    "key": "Could not read the jar's history.",
+    "where": "jar page /jar/[id]",
+    "note": "error message"
+  },
+  {
+    "key": "No route for this amount right now.",
+    "where": "jar page /jar/[id]",
+    "note": "error message"
+  },
+  {
+    "key": "No price right now.",
+    "where": "jar page /jar/[id]",
+    "note": "error message"
+  },
+  {
+    "key": "could not check right now",
+    "where": "proof page /proof",
+    "note": "result of a live check, lower case"
+  },
+  {
+    "key": "reverted",
+    "where": "proof page /proof",
+    "note": "result of a live check, lower case"
+  },
+  {
+    "key": "View only from the United States. Coinbase Tokenized Stocks are not available to U.S. persons, so chipping in, opening and returning are switched off here. Everything on this page is still read live from Base mainnet.",
+    "where": "jar page /jar/[id] (US visitors only)",
+    "note": "notice for visitors from the United States"
+  },
+  {
+    "key": "View only from the United States. Coinbase Tokenized Stocks are not available to U.S. persons, so chipping in, opening and returning are switched off here. Everything on the jar and proof pages is still read live from Base mainnet.",
+    "where": "home /jar (US visitors only)",
+    "note": "notice for visitors from the United States"
+  }
+]
