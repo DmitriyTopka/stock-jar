@@ -33,6 +33,9 @@ export function SiteFooter() {
         <a href={`https://basescan.org/address/${JAR}#code`} target="_blank" rel="noreferrer" style={flink}>open source and verified</a>
         {" "}and has no owner or admin key: nobody, including us, can move what is in a jar.
       </p>
+      <p style={{ margin: "0 0 8px", color: "var(--text)" }}>
+        Stock Jar has no token and never will. Any token or airdrop using this name is not ours.
+      </p>
       <p style={{ margin: "0 0 8px" }}>
         Stocks are Coinbase Tokenized Stocks on Base, available to eligible users outside the United States only.
         This is not investment advice, and this site never holds your funds or keys.
