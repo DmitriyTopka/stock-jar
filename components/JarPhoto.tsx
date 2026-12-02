@@ -15,8 +15,10 @@ type State = "collecting" | "opened" | "refunding";
 
 import { W, H, CLIP, TAG, SLOT, heap, px, py } from "@/lib/jarLayout";
 
-export default function JarPhoto({ coins, state, ticker, tag, onPick, returning = 0 }: {
+export default function JarPhoto({ coins, state, ticker, tag, onPick, returning = 0, ready = true }: {
   coins: JarCoin[];
+  // False while the contributions are still loading.
+  ready?: boolean;
   // Illustration only: how many coins to show flying back out (home page).
   returning?: number;
   state: State;
@@ -36,11 +38,12 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick, returning 
     const ids = coins.map((c) => c.index);
     // Coins already in the jar when the page loads just lie there; only coins
     // that arrive while the page is open fall in.
-    if (seen.current === null) { if (ids.length) seen.current = new Set(ids); return; }
+    if (!ready) return;
+    if (seen.current === null) { seen.current = new Set(ids); return; }
     const added = ids.filter((i) => !seen.current!.has(i));
     added.forEach((i) => seen.current!.add(i));
     if (added.length) setFresh((f) => new Set([...f, ...added]));
-  }, [coins]);
+  }, [coins, ready]);
 
   const { out } = useMemo(() => heap(coins.length), [coins.length]);
   const order = useMemo(() => coins.map((c, i) => ({ c, p: out[i], i })).sort((a, b) => a.p.z - b.p.z || a.p.y - b.p.y), [coins, out]);

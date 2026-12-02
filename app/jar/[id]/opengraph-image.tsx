@@ -38,7 +38,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
     // Fall through to the generic card.
   }
   const status = state === 1 ? "Opened" : state === 2 ? "Returned to everyone" : `Opens ${opens}`;
-  const jarArt = await JarPreview({ coins, ticker, opened: state === 1, width: 404, to: forWho, date: opens });
+  const jarArt = await JarPreview({ coins, ticker, opened: state === 1, width: 404, to: forWho.endsWith(".eth") ? forWho.split(".")[0] : forWho, date: opens });
 
   return new ImageResponse(
     (

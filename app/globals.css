@@ -69,7 +69,6 @@ a { color: inherit; }
 @media (max-width: 860px) {
   .sj .hero, .sj .split, .sj .fcols { grid-template-columns: 1fr; gap: 32px; }
   .sj .states { grid-template-columns: 1fr; }
-  .sj .hero .jarside { order: -1; }
   .sj .navx .hide-sm { display: none; }
 }
 .sj svg { max-width: 100%; height: auto; }

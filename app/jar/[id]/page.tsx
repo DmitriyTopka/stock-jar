@@ -79,6 +79,9 @@ export default function JarPage() {
   const [names, setNames] = useState<Record<string, string>>({});
   const [price, setPrice] = useState<number | null>(null);
   const [picked, setPicked] = useState<JarCoin | null>(null);
+  // True once the contributions have been read, so the jar knows which coins
+  // were already there and lets only new ones fall in.
+  const [entriesReady, setEntriesReady] = useState(false);
   const [gl, setGl] = useState<boolean | null>(null);
   useEffect(() => {
     try { const c = document.createElement("canvas"); setGl(!!(c.getContext("webgl2") || c.getContext("webgl"))); } catch { setGl(false); }
@@ -131,6 +134,7 @@ export default function JarPage() {
         who: l.args.contributor as `0x${string}`, amount: l.args.amount as bigint,
         note: (l.args.note as string) ?? "", block: l.blockNumber ?? 0n,
       })).reverse());
+      setEntriesReady(true);
       setRefunded(new Set(refunds.map((l) => (l.args.contributor as string).toLowerCase())));
     } else {
       // Base mainnet: public RPCs cap log ranges, so the server reads the history.
@@ -141,6 +145,7 @@ export default function JarPage() {
       setEntries((h.entries as { who: string; amount: string; note: string; block: string }[]).map((e) => ({
         who: e.who as `0x${string}`, amount: BigInt(e.amount), note: e.note, block: BigInt(e.block),
       })));
+      setEntriesReady(true);
       setRefunded(new Set(h.refunded as string[]));
       setNames(h.names ?? {});
       setPrice(h.priceUSD ?? null);
@@ -183,7 +188,7 @@ export default function JarPage() {
     if (value <= 0n) throw new Error("ZeroAmount");
     if (value > balance) throw new Error(`You hold ${fmt(balance)} of this stock. Buy some first, or put in less.`);
     await putIn(value);
-  }, "Done. Your share is in the jar, and it stays yours until the jar is opened.");
+  }, "Done. Your part is in the jar, and it stays yours until the jar is opened.");
 
   const fetchQuote = useCallback(async (ticker: string, dollars: string, from: string): Promise<Quote> => {
     const r = await fetch(`/api/quote?ticker=${ticker}&usd=${Number(dollars)}&from=${from}`);
@@ -239,7 +244,7 @@ export default function JarPage() {
 
   const enableRefunds = () => run("Switching the jar to returns…", async () => {
     await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "enableRefunds", args: [id] }));
-  }, "The jar now returns every share to the person who put it in.");
+  }, "The jar now returns every part to the person who put it in.");
 
   const refundOne = (who: `0x${string}`) => run("Returning…", async () => {
     await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "refund", args: [id, who] }));
@@ -281,7 +286,10 @@ export default function JarPage() {
   const ownerList = [...owners.entries()];
   const colorOf = new Map(ownerList.map(([w], i) => [w, colorFor(i)]));
   const artState = state === "Opened" ? "opened" : state === "Refunding" ? "refunding" : "collecting";
-  const tagInfo = { to: nm(jar.recipient), date: new Date(Number(jar.unlockAt) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) };
+  // On the paper tag a Basename reads as just its first part ("sirenamc"),
+  // so it never breaks mid word; the full name stays in the heading.
+  const tagName = (() => { const n = nm(jar.recipient); return n.endsWith(".eth") ? n.split(".")[0] : n; })();
+  const tagInfo = { to: tagName, date: new Date(Number(jar.unlockAt) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) };
   const walletLink = `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(link)}`;
   const copy = () => { navigator.clipboard?.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); };
 
@@ -296,7 +304,7 @@ export default function JarPage() {
       <div style={{ display: "flex", gap: 28, alignItems: "center", margin: "20px 0 24px", flexWrap: "wrap" }}>
         <div className="jarstage" style={{ flex: "1 1 320px", maxWidth: 420, minWidth: 0, position: "relative", borderRadius: 24, overflow: "hidden", border: "1px solid var(--line)" }}>
           {!USE_3D ? (
-            <JarPhoto coins={coins} state={artState} ticker={stock.ticker.replace(/c$/, "")} tag={tagInfo} onPick={setPicked} />
+            <JarPhoto ready={entriesReady} coins={coins} state={artState} ticker={stock.ticker.replace(/c$/, "")} tag={tagInfo} onPick={setPicked} />
           ) : gl ? (
             <Jar3D coins={coins} state={artState} ticker={stock.ticker.replace(/c$/, "")} tag={tagInfo} onPick={setPicked} height={360} />
           ) : (
@@ -323,7 +331,6 @@ export default function JarPage() {
         </div>
         <div style={{ flex: "1 1 260px", minWidth: 0 }}>
           <p className="mono" style={{ fontSize: 12.5, letterSpacing: 1.4, color: "var(--gold)", margin: "0 0 10px", textTransform: "uppercase" }}>
-            {logo && <img src={logo} alt="" width={16} height={16} style={{ borderRadius: 4, background: "#fff", verticalAlign: "-3px", marginRight: 8 }} />}
             {stock.label} stock jar{JAR_LOCAL ? " · local test network" : ""}
           </p>
           <h1 className="serif" style={{ fontSize: "clamp(30px, 4.4vw, 42px)", lineHeight: 1.08, margin: "0 0 10px", wordBreak: "break-word" }}>
@@ -350,10 +357,10 @@ export default function JarPage() {
         </div>
         <p style={{ fontSize: 16, lineHeight: 1.55, margin: "18px 0 0" }}>
           {state === "Opened"
-            ? `Opened by ${nm(jar.recipient)}. The shares are theirs now.`
+            ? `Opened by ${nm(jar.recipient)}. The stock is theirs now.`
             : state === "Refunding"
-              ? "This jar could not reach its recipient, so every share goes back to whoever put it in. Nobody else can take it."
-              : `Until ${nm(jar.recipient)} opens it, every share still belongs to the person who put it in.`}
+              ? "This jar could not reach its recipient, so every part goes back to whoever put it in. Nobody else can take it."
+              : `Until ${nm(jar.recipient)} opens it, every part still belongs to the person who put it in.`}
         </p>
         {state === "Collecting" && (
           <p style={{ ...small, margin: "8px 0 0" }}>
@@ -446,13 +453,13 @@ export default function JarPage() {
           )}
 
           {stuck && (
-            <button onClick={enableRefunds} disabled={busy} style={{ ...btn, marginBottom: 24 }}>{step ?? "Return everyone's shares"}</button>
+            <button onClick={enableRefunds} disabled={busy} style={{ ...btn, marginBottom: 24 }}>{step ?? "Return everyone's parts"}</button>
           )}
 
           {state === "Refunding" && pending.length > 0 && (
             <section style={{ marginBottom: 28 }}>
-              <h2 style={h2}>Returning shares</h2>
-              <p style={small}>Anyone can press these. The shares only ever go to the person who put them in.</p>
+              <h2 style={h2}>Returning parts</h2>
+              <p style={small}>Anyone can press these. The parts only ever go to the person who put them in.</p>
               {pending.map((w) => (
                 <div key={w} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0" }}>
                   <span>{short(w)} · {fmt(owners.get(w) ?? 0n)}</span>

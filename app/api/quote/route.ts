@@ -38,7 +38,7 @@ export async function GET(req: Request) {
   // the line is simply left out; the swap does not depend on it.
   const ref = await fetch(
     `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(stock.ticker.replace(/c$/, ""))}?interval=1d&range=1d`,
-    { next: { revalidate: 300 }, headers: { "user-agent": "Mozilla/5.0" } },
+    { next: { revalidate: 300 }, headers: { "user-agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(2500) },
   ).then((r) => (r.ok ? r.json() : null)).catch(() => null);
   const refMeta = ref?.chart?.result?.[0]?.meta;
   const refPriceUSD = Number(refMeta?.regularMarketPrice) > 0 ? Number(refMeta.regularMarketPrice) : null;

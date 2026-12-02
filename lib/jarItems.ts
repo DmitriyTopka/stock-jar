@@ -9,7 +9,7 @@ export type JarCoin = {
   color: string;     // same colour as that person's dot in the list
   amount: bigint;    // stock units in this one contribution
   note: string;
-  index: number;     // position of the contribution, oldest first
+  index: number;     // 0 for the oldest contribution; stable as new ones arrive
 };
 
 export function jarCoins(
@@ -17,11 +17,14 @@ export function jarCoins(
   refunded: Set<string>,
   colorOf: Map<string, string>,
 ): JarCoin[] {
+  // Entries come newest first, so count from the end: the oldest is 0 and a
+  // new contribution never renumbers the coins already in the jar.
   const coins: JarCoin[] = [];
-  entries.forEach((e, index) => {
+  entries.forEach((e, i) => {
+    const index = entries.length - 1 - i;
     const who = e.who.toLowerCase();
     if (refunded.has(who)) return;
     coins.push({ who, color: colorOf.get(who) ?? "#e8b04b", amount: e.amount, note: e.note, index });
   });
-  return coins;
+  return coins.reverse();
 }

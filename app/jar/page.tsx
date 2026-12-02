@@ -172,7 +172,7 @@ export default function NewJar() {
               <label style={label}>Opens on</label>
               <input type="datetime-local" value={opensAt} onChange={(e) => setOpensAt(e.target.value)} style={input} />
 
-              <label style={label}>If nobody opens it, shares go back after</label>
+              <label style={label}>If nobody opens it, parts go back after</label>
               <div style={row}>
                 {[1, 7, 30, 90].map((d) => (
                   <button key={d} onClick={() => setGraceDays(d)}
@@ -223,7 +223,7 @@ export default function NewJar() {
           <h2 className="serif" style={h2}>Who holds the money</h2>
           <p className="serif" style={{ fontSize: 26, margin: "0 0 14px", color: "var(--gold)" }}>The contract does. Not me.</p>
           <p style={{ ...lead, marginBottom: 0 }}>
-            Every share sits in one public contract on Base and still counts as yours until the jar is opened.
+            Every part sits in one public contract on Base and still counts as yours until the jar is opened.
             It has no owner and no admin key, so the person who built Stock Jar can&apos;t touch it either.
             Anyone can read the code and every jar on Basescan.
           </p>
@@ -256,9 +256,9 @@ export default function NewJar() {
 }
 
 const STATES: { step: string; title: string; text: string; state: "collecting" | "opened" | "refunding"; bands: { amount: number }[] }[] = [
-  { step: "01 · COLLECTING", title: "Friends chip in", text: "Anyone with the link adds a share with a note. Until the day, each part still belongs to the person who put it in.", state: "collecting", bands: [{ amount: 3 }, { amount: 2 }, { amount: 1 }] },
+  { step: "01 · COLLECTING", title: "Friends chip in", text: "Anyone with the link adds their part with a note. Until the day, each part still belongs to the person who put it in.", state: "collecting", bands: [{ amount: 3 }, { amount: 2 }, { amount: 1 }] },
   { step: "02 · OPENED", title: "They open it on the day", text: "On the date you picked, the person it is for opens the jar and the stock lands in their wallet.", state: "opened", bands: [{ amount: 3 }, { amount: 2 }, { amount: 2 }, { amount: 1 }] },
-  { step: "03 · RETURNED", title: "Or everyone gets their part back", text: "If it can't reach them, or nobody opens it by its last day, each share goes back only to whoever put it in.", state: "refunding", bands: [{ amount: 2 }, { amount: 2 }, { amount: 1 }] },
+  { step: "03 · RETURNED", title: "Or everyone gets their part back", text: "If it can't reach them, or nobody opens it by its last day, each part goes back only to whoever put it in.", state: "refunding", bands: [{ amount: 2 }, { amount: 2 }, { amount: 1 }] },
 ];
 
 const lead: React.CSSProperties = { color: "var(--muted)", margin: "0 0 28px", fontSize: 17.5, lineHeight: 1.6, maxWidth: "52ch" };
@@ -279,9 +279,9 @@ const small: React.CSSProperties = { color: "var(--muted)", fontSize: 13, margin
 const code: React.CSSProperties = { display: "block", wordBreak: "break-all", fontSize: 13, background: "var(--card)", padding: 12, borderRadius: 10 };
 const FAQ: [string, string][] = [
   ["Who holds the money until the jar opens?",
-    "Nobody. Each share sits in the jar contract and still counts as yours until the recipient opens the jar. The contract has no owner and no admin key, so neither we nor the person who started the jar can take it out."],
+    "Nobody. Each part sits in the jar contract and still counts as yours until the recipient opens the jar. The contract has no owner and no admin key, so neither we nor the person who started the jar can take it out."],
   ["What if the person never opens it, or can't receive it?",
-    "Every jar has a last day. After it, or as soon as the stock's own rules say the recipient can't hold it, anyone can switch the jar to returns, and each share goes back only to the wallet that put it in."],
+    "Every jar has a last day. After it, or as soon as the stock's own rules say the recipient can't hold it, anyone can switch the jar to returns, and each part goes back only to the wallet that put it in."],
   ["Is it real stock?",
     "It's a Coinbase Tokenized Stock on Base (AAPLc for Apple, and so on), issued by Coinbase. It is available to eligible users outside the United States only, and the token itself checks who may receive it."],
   ["What does it cost?",
