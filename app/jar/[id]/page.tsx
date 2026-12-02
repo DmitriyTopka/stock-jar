@@ -12,6 +12,7 @@ import { useAttributedTx } from "@/lib/useAttributedTx";
 import { useViewOnly, VIEW_ONLY_NOTE } from "@/lib/geo";
 import JarArt, { colorFor } from "@/components/JarArt";
 import { jarCoins, type JarCoin } from "@/lib/jarItems";
+import { rich, useT } from "@/lib/i18n";
 
 // The turnable 3D jar loads on its own, only on this page and only in the
 // browser. Until it arrives, or where WebGL is missing, the flat jar stays.
@@ -46,6 +47,7 @@ const money = (v: number) =>
 const BASESCAN = "https://basescan.org/address/";
 
 export default function JarPage() {
+  const { t } = useT();
   const { id: idParam } = useParams<{ id: string }>();
   const id = BigInt(idParam ?? "0");
   const { address, isConnected } = useAccount();
@@ -176,19 +178,19 @@ export default function JarPage() {
     if (!jar || !address || !pub) return;
     const allowance = (await pub.readContract({ address: jar.token, abi: ERC20_ABI, functionName: "allowance", args: [address, JAR_ADDRESS as `0x${string}`] })) as bigint;
     if (allowance < value) {
-      setStep("Letting the jar take your share…");
+      setStep(t("Letting the jar take your share…"));
       await wait(await send({ address: jar.token, abi: ERC20_ABI, functionName: "approve", args: [JAR_ADDRESS, value] }));
     }
-    setStep("Putting it in the jar…");
+    setStep(t("Putting it in the jar…"));
     await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "contribute", args: [id, value, note.trim()] }));
   }
 
-  const contribute = () => run("Preparing…", async () => {
+  const contribute = () => run(t("Preparing…"), async () => {
     const value = parseUnits(amount, DECIMALS);
     if (value <= 0n) throw new Error("ZeroAmount");
-    if (value > balance) throw new Error(`You hold ${fmt(balance)} of this stock. Buy some first, or put in less.`);
+    if (value > balance) throw new Error(t("You hold {amount} of this stock. Buy some first, or put in less.", { amount: fmt(balance) }));
     await putIn(value);
-  }, "Done. Your part is in the jar, and it stays yours until the jar is opened.");
+  }, t("Done. Your part is in the jar, and it stays yours until the jar is opened."));
 
   const fetchQuote = useCallback(async (ticker: string, dollars: string, from: string): Promise<Quote> => {
     const r = await fetch(`/api/quote?ticker=${ticker}&usd=${Number(dollars)}&from=${from}`);
@@ -217,15 +219,15 @@ export default function JarPage() {
 
   // Base only: pay in ETH, the quote route buys the stock, and the exact
   // amount that arrived goes into the jar. Not exercised on the local node.
-  const buyAndContribute = () => run("Finding the best price…", async () => {
+  const buyAndContribute = () => run(t("Finding the best price…"), async () => {
     if (!jar || !address || !pub) return;
     const s = stockByAddress(jar.token);
-    if (!s) throw new Error("This stock is not on our shelf.");
+    if (!s) throw new Error(t("This stock is not on our shelf."));
     // Sign exactly what the page showed, unless it is stale or for another amount.
     const q = quote && quote.usd === usd && Date.now() - quote.at < QUOTE_TTL ? quote : await fetchQuote(s.ticker, usd, address);
     setQuote(q);
     const before = balance;
-    setStep("Buying the share…");
+    setStep(t("Buying the share…"));
     // No dataRaw on purpose: Coinbase Wallet declares the dataSuffix capability
     // but the jar's first real purchase (tx 0x1bd6ab1d...91d5) landed without
     // the suffix. A plain transaction with the suffix already in data keeps it.
@@ -234,24 +236,24 @@ export default function JarPage() {
     }));
     const after = (await pub.readContract({ address: jar.token, abi: ERC20_ABI, functionName: "balanceOf", args: [address] })) as bigint;
     const got = after - before;
-    if (got <= 0n) throw new Error("The purchase did not arrive. Nothing was put in the jar.");
+    if (got <= 0n) throw new Error(t("The purchase did not arrive. Nothing was put in the jar."));
     await putIn(got);
-  }, "Bought and put in the jar. It stays yours until the jar is opened.");
+  }, t("Bought and put in the jar. It stays yours until the jar is opened."));
 
-  const openJar = () => run("Opening…", async () => {
+  const openJar = () => run(t("Opening…"), async () => {
     await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "open", args: [id] }));
-  }, "Opened. Everything in the jar is now in your wallet.");
+  }, t("Opened. Everything in the jar is now in your wallet."));
 
-  const enableRefunds = () => run("Switching the jar to returns…", async () => {
+  const enableRefunds = () => run(t("Switching the jar to returns…"), async () => {
     await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "enableRefunds", args: [id] }));
-  }, "The jar now returns every part to the person who put it in.");
+  }, t("The jar now returns every part to the person who put it in."));
 
-  const refundOne = (who: `0x${string}`) => run("Returning…", async () => {
+  const refundOne = (who: `0x${string}`) => run(t("Returning…"), async () => {
     await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "refund", args: [id, who] }));
-  }, `Returned to ${short(who)}.`);
+  }, t("Returned to {who}.", { who: short(who) }));
 
-  if (missing) return <main style={wrap}><h1>No jar here</h1><p style={lead}>Check the link, or <a href="/jar">start one</a>.</p></main>;
-  if (!jar) return <main style={wrap}><p style={lead}>Loading the jar…</p></main>;
+  if (missing) return <main style={wrap}><h1>{t("No jar here")}</h1><p style={lead}>{rich(t("Check the link, or {link}."), { link: <a href="/jar">{t("start one")}</a> })}</p></main>;
+  if (!jar) return <main style={wrap}><p style={lead}>{t("Loading the jar…")}</p></main>;
 
   const stock = stockByAddress(jar.token);
   // The contract accepts any token, so anyone could dress up a jar with a
@@ -260,12 +262,11 @@ export default function JarPage() {
   if (!stock) {
     return (
       <main style={wrap}>
-        <h1 style={{ fontSize: 28 }}>Not a stock we recognise</h1>
+        <h1 style={{ fontSize: 28 }}>{t("Not a stock we recognise")}</h1>
         <p style={lead}>
-          This jar holds a token at {jar.token} that is not one of the Coinbase tokenized stocks we list.
-          It may be a look-alike. Do not put anything in it.
+          {t("This jar holds a token at {token} that is not one of the Coinbase tokenized stocks we list. It may be a look-alike. Do not put anything in it.", { token: jar.token })}
         </p>
-        <a href="/jar" style={backLink}>Start a jar with a real stock</a>
+        <a href="/jar" style={backLink}>{t("Start a jar with a real stock")}</a>
       </main>
     );
   }
@@ -309,16 +310,16 @@ export default function JarPage() {
           )}
           <p className="mono" style={{ position: "absolute", left: 0, right: 0, bottom: 10, margin: 0, textAlign: "center", fontSize: 11.5, color: "var(--muted)", letterSpacing: 0.4, pointerEvents: "none" }}>
             {coins.length === 0 && state === "Collecting"
-              ? `Be the first to chip in · opens ${tagInfo.date}`
-              : `${coins.length} ${coins.length === 1 ? "coin" : "coins"} = ${coins.length} ${coins.length === 1 ? "contribution" : "contributions"}${USE_3D && gl ? " · drag to turn, tap a coin" : " · tap a coin"}`}
+              ? t("Be the first to chip in · opens {date}", { date: tagInfo.date })
+              : `${t(coins.length === 1 ? "{count} coin = {count} contribution" : "{count} coins = {count} contributions", { count: coins.length })} · ${USE_3D && gl ? t("drag to turn, tap a coin") : t("tap a coin")}`}
           </p>
           {picked && (
             <button type="button" onClick={() => setPicked(null)} style={{ position: "absolute", left: 12, right: 12, top: 12, textAlign: "left", font: "inherit", color: "var(--text)", background: "var(--card)", boxShadow: "var(--shadow)", border: "1px solid var(--line)", borderRadius: 14, padding: "10px 12px", cursor: "pointer" }}>
               <span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, background: picked.color, marginRight: 8 }} />
               <b>{nm(picked.who)}</b>
               <span style={{ color: "var(--muted)" }}>
-                {" "}put in {val(picked.amount) != null ? `${money(val(picked.amount)!)} in ${stock.label} today` : `${fmt(picked.amount)} ${stock.ticker}`}
-                {coins.filter((c) => c.who === picked.who).length > 1 ? ` · ${coins.filter((c) => c.who === picked.who).length} contributions` : ""}
+                {" "}{t("put in {amount}", { amount: val(picked.amount) != null ? t("{money} in {stock} today", { money: money(val(picked.amount)!), stock: stock.label }) : `${fmt(picked.amount)} ${stock.ticker}` })}
+                {coins.filter((c) => c.who === picked.who).length > 1 ? ` · ${t("{count} contributions", { count: coins.filter((c) => c.who === picked.who).length })}` : ""}
               </span>
               {picked.note && <span style={{ display: "block", marginTop: 4, fontSize: 14 }}>&ldquo;{picked.note}&rdquo;</span>}
             </button>
@@ -326,13 +327,13 @@ export default function JarPage() {
         </div>
         <div style={{ flex: "1 1 260px", minWidth: 0 }}>
           <p className="mono" style={{ fontSize: 12.5, letterSpacing: 1.4, color: "var(--gold)", margin: "0 0 10px", textTransform: "uppercase" }}>
-            {stock.label} stock jar{JAR_LOCAL ? " · local test network" : ""}
+            {t("{stock} stock jar", { stock: stock.label })}{JAR_LOCAL ? ` · ${t("local test network")}` : ""}
           </p>
           <h1 className="serif" style={{ fontSize: "clamp(30px, 4.4vw, 42px)", lineHeight: 1.08, margin: "0 0 10px", wordBreak: "break-word" }}>
-            For {nm(jar.recipient)}
+            {t("For {name}", { name: nm(jar.recipient) })}
           </h1>
           {title && title.trim().toLowerCase() !== "jar" && <p style={{ ...lead, margin: "0 0 6px", color: "var(--text)" }}>&ldquo;{title}&rdquo;</p>}
-          <p style={{ ...small, margin: 0 }}>Started by {nm(jar.creator)}</p>
+          <p style={{ ...small, margin: 0 }}>{t("Started by {name}", { name: nm(jar.creator) })}</p>
         </div>
       </div>
 
@@ -340,40 +341,40 @@ export default function JarPage() {
         <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
           <Stat
             big={totalUsd != null ? money(totalUsd) : `${fmt(jar.total)} ${stock.ticker}`}
-            small={`of ${stock.label} ${state === "Opened" ? "given" : state === "Refunding" ? "still to return" : "inside"}${totalUsd != null ? ` · ${fmt(jar.total)} ${stock.ticker}` : ""}`} />
-          <Stat big={String(owners.size)} small={owners.size === 1 ? "person chipped in" : "people chipped in"} />
+            small={`${t(state === "Opened" ? "of {stock} given" : state === "Refunding" ? "of {stock} still to return" : "of {stock} inside", { stock: stock.label })}${totalUsd != null ? ` · ${fmt(jar.total)} ${stock.ticker}` : ""}`} />
+          <Stat big={String(owners.size)} small={t(owners.size === 1 ? "person chipped in" : "people chipped in", { count: owners.size })} />
           <Stat
-            big={state === "Opened" ? "opened" : state === "Refunding" ? "returning" : expired ? "past its last day" : beforeUnlock ? when(jar.unlockAt) : "ready to open"}
-            small={state === "Collecting" && beforeUnlock ? "opens" : "status"} />
+            big={state === "Opened" ? t("opened") : state === "Refunding" ? t("returning") : expired ? t("past its last day") : beforeUnlock ? when(jar.unlockAt) : t("ready to open")}
+            small={state === "Collecting" && beforeUnlock ? t("opens") : t("status")} />
           {state === "Collecting" && (
             <Stat big={new Date(Number(jar.expiresAt) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
-              small="last day to open · after it, everyone gets their part back" />
+              small={t("last day to open · after it, everyone gets their part back")} />
           )}
         </div>
         <p style={{ fontSize: 16, lineHeight: 1.55, margin: "18px 0 0" }}>
           {state === "Opened"
-            ? `Opened by ${nm(jar.recipient)}. The stock is theirs now.`
+            ? t("Opened by {name}. The stock is theirs now.", { name: nm(jar.recipient) })
             : state === "Refunding"
-              ? "This jar could not reach its recipient, so every part goes back to whoever put it in. Nobody else can take it."
-              : `Until ${nm(jar.recipient)} opens it, every part still belongs to the person who put it in.`}
+              ? t("This jar could not reach its recipient, so every part goes back to whoever put it in. Nobody else can take it.")
+              : t("Until {name} opens it, every part still belongs to the person who put it in.", { name: nm(jar.recipient) })}
         </p>
         {state === "Collecting" && (
           <p style={{ ...small, margin: "8px 0 0" }}>
-            If the stock&apos;s own rules don&apos;t let {nm(jar.recipient)} receive it, or nobody opens the jar by {when(jar.expiresAt)}, everyone takes their own part back. No admin can move the money.
+            {t("If the stock's own rules don't let {name} receive it, or nobody opens the jar by {date}, everyone takes their own part back. No admin can move the money.", { name: nm(jar.recipient), date: when(jar.expiresAt) })}
           </p>
         )}
         {state === "Collecting" && !eligible && (
-          <p style={{ ...small, color: "var(--gold)" }}>The stock&apos;s own rules no longer allow sending it to this recipient.</p>
+          <p style={{ ...small, color: "var(--gold)" }}>{t("The stock's own rules no longer allow sending it to this recipient.")}</p>
         )}
       </div>
 
       {state === "Collecting" && owners.size <= 1 && (
         <div style={{ ...card, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
           <div>
-            <p className="serif" style={{ fontSize: 20, margin: "0 0 4px" }}>{owners.size === 0 ? "Nobody has chipped in yet." : "Just started. One friend so far."}</p>
-            <p style={{ ...small, margin: 0 }}>A jar fills up when the link goes round the family chat.</p>
+            <p className="serif" style={{ fontSize: 20, margin: "0 0 4px" }}>{owners.size === 0 ? t("Nobody has chipped in yet.") : t("Just started. One friend so far.")}</p>
+            <p style={{ ...small, margin: 0 }}>{t("A jar fills up when the link goes round the family chat.")}</p>
           </div>
-          <button onClick={copy} className="btn-cream" style={{ border: "none" }}>{copied ? "Link copied" : "Copy link to invite"}</button>
+          <button onClick={copy} className="btn-cream" style={{ border: "none" }}>{copied ? t("Link copied") : t("Copy link to invite")}</button>
         </div>
       )}
 
@@ -384,42 +385,43 @@ export default function JarPage() {
             <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
           </svg>
           <div>
-            <p style={{ margin: 0, fontSize: 16.5, fontWeight: 600, color: "var(--text)" }}>Your money sits in a public contract, not with us.</p>
+            <p style={{ margin: 0, fontSize: 16.5, fontWeight: 600, color: "var(--text)" }}>{t("Your money sits in a public contract, not with us.")}</p>
             <p style={{ ...small, margin: "4px 0 0" }}>
-              Nobody, including us, can move it. Your part stays yours until they open it.{" "}
-              <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">Check it yourself</a> · <a href="/proof">live proof</a>
+              {t("Nobody, including us, can move it. Your part stays yours until they open it.")}{" "}
+              <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{t("Check it yourself")}</a> · <a href="/proof">{t("live proof")}</a>
             </p>
           </div>
         </div>
       )}
 
+      <div id="act" style={{ scrollMarginTop: 80 }} />
       {viewOnly !== false ? (
         viewOnly && (
           <section style={{ marginBottom: 8 }}>
-            <p style={{ ...small, color: "var(--gold)", marginTop: 0 }}>{VIEW_ONLY_NOTE}</p>
-            <button onClick={copy} style={pillBtn}>{copied ? "Link copied" : "Copy link"}</button>
-            <a href="/proof" style={{ ...pillBtn, marginLeft: 8, textDecoration: "none", display: "inline-block" }}>See the proof</a>
+            <p style={{ ...small, color: "var(--gold)", marginTop: 0 }}>{t(VIEW_ONLY_NOTE)}</p>
+            <button onClick={copy} style={pillBtn}>{copied ? t("Link copied") : t("Copy link")}</button>
+            <a href="/proof" style={{ ...pillBtn, marginLeft: 8, textDecoration: "none", display: "inline-block" }}>{t("See the proof")}</a>
           </section>
         )
       ) : !isConnected ? (
         <section style={{ marginBottom: 8 }}>
           {hasWallet ? (
-            <button onClick={() => connect({ connector: connectors[0] })} style={btn}>Connect wallet to chip in</button>
+            <button onClick={() => connect({ connector: connectors[0] })} style={btn}>{t("Connect wallet to chip in")}</button>
           ) : (
             <>
-              <a href={walletLink} style={{ ...btn, display: "inline-block", textDecoration: "none" }}>Open in Coinbase Wallet</a>
-              <button onClick={() => connect({ connector: connectors[0] })} style={{ ...pillBtn, marginLeft: 8 }}>Other wallet</button>
+              <a href={walletLink} style={{ ...btn, display: "inline-block", textDecoration: "none" }}>{t("Open in Coinbase Wallet")}</a>
+              <button onClick={() => connect({ connector: connectors[0] })} style={{ ...pillBtn, marginLeft: 8 }}>{t("Other wallet")}</button>
             </>
           )}
-          <button onClick={copy} style={{ ...pillBtn, marginLeft: 8 }}>{copied ? "Link copied" : "Copy link"}</button>
+          <button onClick={copy} style={{ ...pillBtn, marginLeft: 8 }}>{copied ? t("Link copied") : t("Copy link")}</button>
           <p style={{ ...small, marginTop: 12 }}>
-            You pay in ETH on Base; the page buys {stock.label} stock and puts it in the jar in one go. You need a wallet on Base with a few dollars of ETH.
+            {t("You pay in ETH on Base; the page buys {stock} stock and puts it in the jar in one go. You need a wallet on Base with a few dollars of ETH.", { stock: stock.label })}
           </p>
           {state === "Collecting" && (
             <details style={{ ...card, padding: 16, marginTop: 16 }}>
-              <summary style={{ cursor: "pointer", fontWeight: 600 }}>Is this jar for you?</summary>
+              <summary style={{ cursor: "pointer", fontWeight: 600 }}>{t("Is this jar for you?")}</summary>
               <p style={{ ...small, margin: "10px 0 0" }}>
-                It opens on {when(jar.unlockAt)} for the wallet {nm(jar.recipient)}. On that day, come back to this page with that wallet (Coinbase Wallet or the Base app) and press Open. The stock lands in your wallet. Until then you don&apos;t need to do anything.
+                {t("It opens on {date} for the wallet {name}. On that day, come back to this page with that wallet (Coinbase Wallet or the Base app) and press Open. The stock lands in your wallet. Until then you don't need to do anything.", { date: when(jar.unlockAt), name: nm(jar.recipient) })}
               </p>
             </details>
           )}
@@ -428,47 +430,51 @@ export default function JarPage() {
         <>
           {state === "Collecting" && beforeUnlock && eligible && (
             <section style={{ marginBottom: 28 }}>
-              <h2 style={h2}>Chip in</h2>
-              <label style={label}>A few words for them (stays on chain for good)</label>
-              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={140} placeholder="Happy birthday! For your first car" style={input} />
+              <h2 style={h2}>{t("Chip in")}</h2>
+              <label style={label}>{t("A few words for them (stays on chain for good)")}</label>
+              <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={140} placeholder={t("Happy birthday! For your first car")} style={input} />
               {!JAR_LOCAL && (
                 <>
-                  <label style={label}>How much, in dollars (paid in ETH)</label>
+                  <label style={label}>{t("How much, in dollars (paid in ETH)")}</label>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <input value={usd} onChange={(e) => setUsd(e.target.value)} inputMode="decimal" style={{ ...input, marginBottom: 0, maxWidth: 140 }} />
-                    <button onClick={buyAndContribute} disabled={busy} style={{ ...btn, opacity: busy ? 0.5 : 1 }}>{step ?? `Buy ${stock.label} and put it in`}</button>
+                    {["5", "10", "25"].map((v) => (
+                      <button key={v} type="button" onClick={() => setUsd(v)}
+                        style={{ ...pill, borderColor: usd === v ? "var(--text)" : "var(--line)", borderWidth: usd === v ? 2 : 1 }}>${v}</button>
+                    ))}
+                    <input value={usd} onChange={(e) => setUsd(e.target.value)} inputMode="decimal" aria-label={t("Other amount, in dollars")} style={{ ...input, marginBottom: 0, maxWidth: 110 }} />
+                    <button onClick={buyAndContribute} disabled={busy} style={{ ...btn, opacity: busy ? 0.5 : 1 }}>{step ?? t("Buy {stock} and put it in", { stock: stock.label })}</button>
                   </div>
                   <QuoteLine quote={quote} err={quoteErr} usd={usd} ticker={stock.ticker} />
-                  <p style={{ ...small, margin: "8px 0 20px" }}>Two taps in your wallet: buy the stock, then put it in the jar. It stays yours until the jar is opened.</p>
+                  <p style={{ ...small, margin: "8px 0 20px" }}>{t("Two taps in your wallet: buy the stock, then put it in the jar. It stays yours until the jar is opened.")}</p>
                 </>
               )}
               <details open={JAR_LOCAL}>
-                <summary style={{ ...small, cursor: "pointer" }}>Already hold {stock.ticker}? Put it in directly</summary>
-                <label style={{ ...label, marginTop: 12 }}>How much of a share · you hold {fmt(balance)}</label>
+                <summary style={{ ...small, cursor: "pointer" }}>{t("Already hold {ticker}? Put it in directly", { ticker: stock.ticker })}</summary>
+                <label style={{ ...label, marginTop: 12 }}>{t("How much of a share · you hold {amount}", { amount: fmt(balance) })}</label>
                 <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" style={input} />
-                <button onClick={contribute} disabled={busy} style={{ ...pillBtn, opacity: busy ? 0.5 : 1 }}>{step ?? "Put it in"}</button>
+                <button onClick={contribute} disabled={busy} style={{ ...pillBtn, opacity: busy ? 0.5 : 1 }}>{step ?? t("Put it in")}</button>
               </details>
             </section>
           )}
 
           {isRecipient && canOpen && eligible && (
             <button onClick={openJar} disabled={busy} style={{ ...btn, background: "var(--green)", color: "#fff", marginBottom: 24 }}>
-              {step ?? "Open my jar"}
+              {step ?? t("Open my jar")}
             </button>
           )}
 
           {stuck && (
-            <button onClick={enableRefunds} disabled={busy} style={{ ...btn, marginBottom: 24 }}>{step ?? "Return everyone's parts"}</button>
+            <button onClick={enableRefunds} disabled={busy} style={{ ...btn, marginBottom: 24 }}>{step ?? t("Return everyone's parts")}</button>
           )}
 
           {state === "Refunding" && pending.length > 0 && (
             <section style={{ marginBottom: 28 }}>
-              <h2 style={h2}>Returning parts</h2>
-              <p style={small}>Anyone can press these. The parts only ever go to the person who put them in.</p>
+              <h2 style={h2}>{t("Returning parts")}</h2>
+              <p style={small}>{t("Anyone can press these. The parts only ever go to the person who put them in.")}</p>
               {pending.map((w) => (
                 <div key={w} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0" }}>
                   <span>{short(w)} · {fmt(owners.get(w) ?? 0n)}</span>
-                  <button onClick={() => refundOne(w as `0x${string}`)} disabled={busy} style={pillBtn}>Return</button>
+                  <button onClick={() => refundOne(w as `0x${string}`)} disabled={busy} style={pillBtn}>{t("Return")}</button>
                 </div>
               ))}
             </section>
@@ -476,20 +482,20 @@ export default function JarPage() {
 
           {mine > 0n && state === "Collecting" && (
             <div style={{ ...card, borderColor: "var(--gold)" }}>
-              <p style={{ margin: 0 }}>You&apos;re a co-owner of <b>{title}</b>: {fmt(mine)} {stock?.ticker ?? ""}.</p>
+              <p style={{ margin: 0 }}>{rich(t("You're a co-owner of {title}: {amount}."), { title: <b>{title}</b>, amount: `${fmt(mine)} ${stock?.ticker ?? ""}` })}</p>
               <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
-                <button onClick={() => navigator.clipboard?.writeText(link)} style={pillBtn}>Copy the jar link</button>
-                <a href="/jar" style={{ ...pillBtn, textDecoration: "none" }}>Start a jar for someone you know</a>
+                <button onClick={() => navigator.clipboard?.writeText(link)} style={pillBtn}>{t("Copy the jar link")}</button>
+                <a href="/jar" style={{ ...pillBtn, textDecoration: "none" }}>{t("Start a jar for someone you know")}</a>
               </div>
             </div>
           )}
         </>
       )}
 
-      {msg && <p style={{ marginTop: 12, color: msg.ok ? "var(--green)" : "#f87171", lineHeight: 1.5 }}>{msg.text}</p>}
+      {msg && <p style={{ marginTop: 12, color: msg.ok ? "var(--green)" : "#f87171", lineHeight: 1.5 }}>{t(msg.text)}</p>}
 
-      <h2 style={{ ...h2, marginTop: 32 }}>Who chipped in</h2>
-      {entries.length === 0 && <p style={small}>Nobody yet. Be the first.</p>}
+      <h2 style={{ ...h2, marginTop: 32 }}>{t("Who chipped in")}</h2>
+      {entries.length === 0 && <p style={small}>{t("Nobody yet. Be the first.")}</p>}
       {entries.map((e, i) => {
         const v = val(e.amount);
         return (
@@ -508,35 +514,40 @@ export default function JarPage() {
 
       {!JAR_LOCAL && (
         <p style={{ ...small, marginTop: 32 }}>
-          Every number on this page is read from Base. The jar contract is{" "}
-          <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">open source and verified on Basescan</a>
-          {" "}and has no owner or admin key. <a href="/proof">How we prove it</a>.
+          {rich(t("Every number on this page is read from Base. The jar contract is {verified} and has no owner or admin key. {proof}."), {
+            verified: <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{t("open source and verified on Basescan")}</a>,
+            proof: <a href="/proof">{t("How we prove it")}</a>,
+          })}
         </p>
       )}
       {isTest && (
         <p style={{ ...small, fontSize: 13, marginTop: 12 }}>
-          Test jar: the builder made it to check the live path. It is not counted as real use.
+          {t("Test jar: the builder made it to check the live path. It is not counted as real use.")}
         </p>
+      )}
+      {state === "Collecting" && beforeUnlock && !expired && viewOnly === false && (
+        <a href="#act" className="sj-sticky btn-cream">{t("Chip in for {name}", { name: tagName })}</a>
       )}
     </main>
   );
 }
 
 function QuoteLine({ quote, err, usd, ticker }: { quote: Quote | null; err: string | null; usd: string; ticker: string }) {
+  const { t } = useT();
   const n = Number(usd);
   const box: React.CSSProperties = { ...small, margin: "10px 0 0", padding: "10px 12px", border: "1px solid var(--line)", borderRadius: 12 };
-  if (!(n >= 1 && n <= 25000)) return <p style={box}>Enter between $1 and $25,000.</p>;
-  if (err) return <p style={{ ...box, color: "var(--gold)" }}>No price right now: {err}</p>;
-  if (!quote || quote.usd !== usd || !quote.toAmount) return <p style={box}>Getting a live price…</p>;
+  if (!(n >= 1 && n <= 25000)) return <p style={box}>{t("Enter between $1 and $25,000.")}</p>;
+  if (err) return <p style={{ ...box, color: "var(--gold)" }}>{t("No price right now: {reason}", { reason: t(err) })}</p>;
+  if (!quote || quote.usd !== usd || !quote.toAmount) return <p style={box}>{t("Getting a live price…")}</p>;
   const eth = Number(formatUnits(BigInt(quote.fromAmountWei), 18));
   const got = fmt(BigInt(quote.toAmount));
   const min = quote.toAmountMin ? fmt(BigInt(quote.toAmountMin)) : null;
-  const worth = quote.toAmountUSD ? ` (about ${money(Number(quote.toAmountUSD))})` : "";
+  const worth = quote.toAmountUSD ? ` ${t("(about {money})", { money: money(Number(quote.toAmountUSD)) })}` : "";
   return (
     <p style={box} data-testid="quote-line">
-      You pay {eth.toPrecision(3)} ETH and should get <b style={{ color: "var(--text)" }}>{got} {ticker}</b>{worth}.
-      {min && <> At least {min} {ticker} after 1% slippage; if the price moves more, the swap is cancelled on chain and you keep your ETH (minus gas).</>}
-      {" "}Route: LI.FI{quote.tool ? ` via ${quote.tool}` : ""}, on Base.
+      {rich(t("You pay {eth} ETH and should get {amount}{worth}."), { eth: eth.toPrecision(3), amount: <b style={{ color: "var(--text)" }}>{got} {ticker}</b>, worth })}
+      {min && <> {t("At least {min} {ticker} after 1% slippage; if the price moves more, the swap is cancelled on chain and you keep your ETH (minus gas).", { min, ticker })}</>}
+      {" "}{quote.tool ? t("Route: LI.FI via {tool}, on Base.", { tool: quote.tool }) : t("Route: LI.FI, on Base.")}
       <Premium quote={quote} usd={n} />
     </p>
   );
@@ -546,16 +557,22 @@ function QuoteLine({ quote, err, usd, ticker }: { quote: Quote | null; err: stri
 // Tokenized stocks trade around the clock; the share does not, so on nights
 // and weekends the gap can grow. Said plainly before anyone signs.
 function Premium({ quote, usd }: { quote: Quote; usd: number }) {
+  const { t } = useT();
   if (!quote.refPriceUSD || !quote.toAmount) return null;
   const tokens = Number(formatUnits(BigInt(quote.toAmount), DECIMALS));
   if (!(tokens > 0)) return null;
   const per = usd / tokens;
   const gap = (per / quote.refPriceUSD - 1) * 100;
-  const at = quote.refTime ? new Date(quote.refTime * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" : "last close";
-  const head = Math.abs(gap) < 0.3 ? "About the same as" : `${Math.abs(gap).toFixed(1)}% ${gap > 0 ? "above" : "below"}`;
+  const at = quote.refTime ? new Date(quote.refTime * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" : t("last close");
+  const vars = { pct: Math.abs(gap).toFixed(1), per: money(per), ref: money(quote.refPriceUSD), at };
+  const line = Math.abs(gap) < 0.3
+    ? t("About the same as the real share: you pay about {per} per share, Nasdaq price was {ref} ({at}).", vars)
+    : gap > 0
+      ? t("{pct}% above the real share: you pay about {per} per share, Nasdaq price was {ref} ({at}).", vars)
+      : t("{pct}% below the real share: you pay about {per} per share, Nasdaq price was {ref} ({at}).", vars);
   return (
     <span style={{ display: "block", marginTop: 8, color: Math.abs(gap) >= 2 ? "var(--gold)" : "var(--muted)" }}>
-      {head} the real share: you pay about {money(per)} per share, Nasdaq price was {money(quote.refPriceUSD)} ({at}).
+      {line}
     </span>
   );
 }
@@ -573,4 +590,5 @@ const btn: React.CSSProperties = { background: "var(--cream)", color: "var(--ink
 const pillBtn: React.CSSProperties = { background: "transparent", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "10px 16px", fontSize: 14 };
 const label: React.CSSProperties = { display: "block", color: "var(--gold)", fontSize: 13, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 };
 const input: React.CSSProperties = { width: "100%", background: "var(--bg)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 20 };
+const pill: React.CSSProperties = { background: "var(--card)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "12px 18px", fontSize: 16, fontWeight: 600, cursor: "pointer" };
 const small: React.CSSProperties = { color: "var(--muted)", fontSize: 14.5, lineHeight: 1.55 };

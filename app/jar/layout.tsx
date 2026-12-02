@@ -1,11 +1,14 @@
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { LangProvider } from "@/lib/i18n";
 
 export default function JarSection({ children }: { children: React.ReactNode }) {
   return (
     <div className="sj">
-      <SiteHeader />
-      {children}
-      <SiteFooter />
+      <LangProvider>
+        <SiteHeader />
+        {children}
+        <SiteFooter />
+      </LangProvider>
     </div>
   );
 }

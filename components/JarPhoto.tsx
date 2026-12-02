@@ -10,6 +10,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { JarCoin } from "@/lib/jarItems";
+import { useT } from "@/lib/i18n";
 
 type State = "collecting" | "opened" | "refunding";
 
@@ -29,6 +30,7 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick, returning 
   tag: { to: string; date: string };
   onPick?: (c: JarCoin | null) => void;
 }) {
+  const { t } = useT();
   const box = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const [reduce, setReduce] = useState(false);
@@ -88,7 +90,7 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick, returning 
               const falling = fresh.has(c.index);
               const leaving = opened;
               return (
-                <button key={c.index} type="button" aria-label={`Contribution ${c.index + 1}`}
+                <button key={c.index} type="button" aria-label={t("Contribution {n}", { n: c.index + 1 })}
                   onClick={(e) => { e.stopPropagation(); onPick?.(c); }}
                   className={falling ? "jp-drop" : leaving ? "jp-rise" : ""}
                   style={{
@@ -120,7 +122,7 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick, returning 
           {!opened && <img src={jarSrc} alt="" aria-hidden draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", clipPath: CLIP, opacity: 0.32, pointerEvents: "none" }} />}
           <img src={jarSrc} alt="" aria-hidden draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", clipPath: TAG, pointerEvents: "none" }} />
           <div aria-hidden style={{ position: "absolute", left: px(735), top: py(585), width: px(150), transform: "rotate(-13.5deg)", transformOrigin: "left top", textAlign: "center", color: "#2a241b", pointerEvents: "none", containerType: "inline-size" }}>
-            <div style={{ fontFamily: "var(--font-fraunces), Georgia, serif", fontStyle: "italic", fontSize: "17cqw", lineHeight: 1.08, overflowWrap: "anywhere" }}>For {tag.to.length > 14 ? tag.to.slice(0, 13) + "…" : tag.to}</div>
+            <div style={{ fontFamily: "var(--font-fraunces), Georgia, serif", fontStyle: "italic", fontSize: "17cqw", lineHeight: 1.08, overflowWrap: "anywhere" }}>{t("For {name}", { name: tag.to.length > 14 ? tag.to.slice(0, 13) + "…" : tag.to })}</div>
             <div style={{ fontFamily: "var(--font-geist-mono), monospace", fontSize: "11.5cqw", color: "#7a6a52", marginTop: "6cqw" }}>{tag.date}</div>
           </div>
 
