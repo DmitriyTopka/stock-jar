@@ -24,7 +24,8 @@ export function middleware(req: NextRequest) {
     const url = req.nextUrl.clone();
     const jar = /^\/jar\/(\d{1,9})$/.exec(req.nextUrl.pathname)?.[1];
     url.pathname = "/unavailable";
-    url.search = jar ? `?jar=${jar}` : "";
+    const home = req.nextUrl.pathname === "/jar" || req.nextUrl.pathname === "/";
+    url.search = jar ? `?jar=${jar}` : home ? "?jar=home" : "";
     return NextResponse.rewrite(url);
   }
   // The Stock Jar deployment (NEXT_PUBLIC_SITE=jar) is its own site: its front

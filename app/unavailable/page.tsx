@@ -5,8 +5,8 @@ import type { Metadata } from "next";
 // link shared in X still renders its card for crawlers that fetch from the US.
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ jar?: string }> }): Promise<Metadata> {
   const { jar } = await searchParams;
-  if (jar && /^\d{1,9}$/.test(jar)) {
-    const image = `/jar/${jar}/opengraph-image`;
+  if (jar && (jar === "home" || /^\d{1,9}$/.test(jar))) {
+    const image = jar === "home" ? "/jar/opengraph-image" : `/jar/${jar}/opengraph-image`;
     return {
       title: "Stock Jar",
       openGraph: { title: "Stock Jar", images: [image] },
