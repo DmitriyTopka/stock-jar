@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
 import { useAccount, useConnect, usePublicClient } from "wagmi";
 import { formatUnits, parseUnits } from "viem";
@@ -10,6 +11,15 @@ import { useJarTx } from "@/lib/useJarTx";
 import { useAttributedTx } from "@/lib/useAttributedTx";
 import { useViewOnly, VIEW_ONLY_NOTE } from "@/lib/geo";
 import JarArt, { colorFor } from "@/components/JarArt";
+import { jarCoins, type JarCoin } from "@/lib/jarItems";
+
+// The turnable 3D jar loads on its own, only on this page and only in the
+// browser. Until it arrives, or where WebGL is missing, the flat jar stays.
+const Jar3D = dynamic(() => import("@/components/Jar3D"), { ssr: false, loading: () => null });
+import JarPhoto from "@/components/JarPhoto";
+// Which jar to draw: the photo with coins laid in by code (default), or the
+// turnable 3D one (kept as a fallback path, ?jar=3d).
+const USE_3D = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("jar") === "3d";
 
 type Jar = {
   token: `0x${string}`; recipient: `0x${string}`; creator: `0x${string}`;
@@ -18,7 +28,7 @@ type Jar = {
 type Quote = {
   usd: string; at: number; tool: string | null;
   toAmount: string | null; toAmountMin: string | null; toAmountUSD: string | null;
-  fromAmountWei: string; tx: { to: `0x${string}`; data: `0x${string}`; value?: string };
+  fromAmountWei: string; refPriceUSD?: number | null; refTime?: number | null; tx: { to: `0x${string}`; data: `0x${string}`; value?: string };
 };
 const QUOTE_TTL = 45_000;
 type Entry = { who: `0x${string}`; amount: bigint; note: string; block: bigint };
@@ -68,6 +78,28 @@ export default function JarPage() {
   const [missing, setMissing] = useState(false);
   const [names, setNames] = useState<Record<string, string>>({});
   const [price, setPrice] = useState<number | null>(null);
+  const [picked, setPicked] = useState<JarCoin | null>(null);
+  // True once the contributions have been read, so the jar knows which coins
+  // were already there and lets only new ones fall in.
+  const [entriesReady, setEntriesReady] = useState(false);
+  const [gl, setGl] = useState<boolean | null>(null);
+  useEffect(() => {
+    try { const c = document.createElement("canvas"); setGl(!!(c.getContext("webgl2") || c.getContext("webgl"))); } catch { setGl(false); }
+  }, []);
+  // One coin per contribution, coloured like that person's dot in the list.
+  const coins = useMemo(() => {
+    const order: string[] = totals ? [...totals.keys()] : [];
+    for (const e of entries) { const w = e.who.toLowerCase(); if (!order.includes(w)) order.push(w); }
+    const colors = new Map(order.map((w, i) => [w, colorFor(i)]));
+    const real = jarCoins(entries, refunded, colors);
+    // Local development only: ?demo=N fills the jar with N pretend coins to
+    // check the layout. Never active in a production build.
+    if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
+      const n = Number(new URLSearchParams(window.location.search).get("demo") ?? 0);
+      for (let i = real.length; i < n; i++) real.push({ who: `0xdemo${i}`, color: colorFor(i), amount: 0n, note: "", index: 1000 + i });
+    }
+    return real;
+  }, [entries, refunded, totals]);
   const [logo, setLogo] = useState<string | null>(null);
   const [isTest, setIsTest] = useState(false);
   const [hasWallet, setHasWallet] = useState(true);
@@ -102,6 +134,7 @@ export default function JarPage() {
         who: l.args.contributor as `0x${string}`, amount: l.args.amount as bigint,
         note: (l.args.note as string) ?? "", block: l.blockNumber ?? 0n,
       })).reverse());
+      setEntriesReady(true);
       setRefunded(new Set(refunds.map((l) => (l.args.contributor as string).toLowerCase())));
     } else {
       // Base mainnet: public RPCs cap log ranges, so the server reads the history.
@@ -112,6 +145,7 @@ export default function JarPage() {
       setEntries((h.entries as { who: string; amount: string; note: string; block: string }[]).map((e) => ({
         who: e.who as `0x${string}`, amount: BigInt(e.amount), note: e.note, block: BigInt(e.block),
       })));
+      setEntriesReady(true);
       setRefunded(new Set(h.refunded as string[]));
       setNames(h.names ?? {});
       setPrice(h.priceUSD ?? null);
@@ -154,7 +188,7 @@ export default function JarPage() {
     if (value <= 0n) throw new Error("ZeroAmount");
     if (value > balance) throw new Error(`You hold ${fmt(balance)} of this stock. Buy some first, or put in less.`);
     await putIn(value);
-  }, "Done. Your share is in the jar, and it stays yours until the jar is opened.");
+  }, "Done. Your part is in the jar, and it stays yours until the jar is opened.");
 
   const fetchQuote = useCallback(async (ticker: string, dollars: string, from: string): Promise<Quote> => {
     const r = await fetch(`/api/quote?ticker=${ticker}&usd=${Number(dollars)}&from=${from}`);
@@ -210,7 +244,7 @@ export default function JarPage() {
 
   const enableRefunds = () => run("Switching the jar to returns…", async () => {
     await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "enableRefunds", args: [id] }));
-  }, "The jar now returns every share to the person who put it in.");
+  }, "The jar now returns every part to the person who put it in.");
 
   const refundOne = (who: `0x${string}`) => run("Returning…", async () => {
     await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "refund", args: [id, who] }));
@@ -252,6 +286,10 @@ export default function JarPage() {
   const ownerList = [...owners.entries()];
   const colorOf = new Map(ownerList.map(([w], i) => [w, colorFor(i)]));
   const artState = state === "Opened" ? "opened" : state === "Refunding" ? "refunding" : "collecting";
+  // On the paper tag a Basename reads as just its first part ("sirenamc"),
+  // so it never breaks mid word; the full name stays in the heading.
+  const tagName = (() => { const n = nm(jar.recipient); return n.endsWith(".eth") ? n.split(".")[0] : n; })();
+  const tagInfo = { to: tagName, date: new Date(Number(jar.unlockAt) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) };
   const walletLink = `https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(link)}`;
   const copy = () => { navigator.clipboard?.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); };
 
@@ -264,13 +302,35 @@ export default function JarPage() {
       )}
 
       <div style={{ display: "flex", gap: 28, alignItems: "center", margin: "20px 0 24px", flexWrap: "wrap" }}>
-        <div style={{ flex: "none", padding: "18px 14px 6px", borderRadius: 24, border: "1px solid var(--line)", background: "radial-gradient(120% 80% at 50% 20%, #1d1913 0%, #120f0c 70%)" }}>
-          <JarArt bands={ownerList.map(([, a]) => ({ amount: Number(a) }))} state={artState} size={170}
-            tag={{ to: nm(jar.recipient), date: new Date(Number(jar.unlockAt) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) }} />
+        <div className="jarstage" style={{ flex: "1 1 320px", maxWidth: 420, minWidth: 0, position: "relative", borderRadius: 24, overflow: "hidden", border: "1px solid var(--line)" }}>
+          {!USE_3D ? (
+            <JarPhoto ready={entriesReady} coins={coins} state={artState} ticker={stock.ticker.replace(/c$/, "")} tag={tagInfo} onPick={setPicked} />
+          ) : gl ? (
+            <Jar3D coins={coins} state={artState} ticker={stock.ticker.replace(/c$/, "")} tag={tagInfo} onPick={setPicked} height={360} />
+          ) : (
+            <div style={{ padding: "18px 14px 6px", display: "flex", justifyContent: "center" }}>
+              <JarArt bands={ownerList.map(([, a]) => ({ amount: Number(a) }))} state={artState} size={170} tag={tagInfo} />
+            </div>
+          )}
+          <p className="mono" style={{ position: "absolute", left: 0, right: 0, bottom: 10, margin: 0, textAlign: "center", fontSize: 11.5, color: "var(--muted)", letterSpacing: 0.4, pointerEvents: "none" }}>
+            {coins.length === 0 && state === "Collecting"
+              ? `Be the first to chip in · opens ${tagInfo.date}`
+              : `${coins.length} ${coins.length === 1 ? "coin" : "coins"} = ${coins.length} ${coins.length === 1 ? "contribution" : "contributions"}${USE_3D && gl ? " · drag to turn, tap a coin" : " · tap a coin"}`}
+          </p>
+          {picked && (
+            <button type="button" onClick={() => setPicked(null)} style={{ position: "absolute", left: 12, right: 12, top: 12, textAlign: "left", font: "inherit", color: "var(--text)", background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14, padding: "10px 12px", cursor: "pointer" }}>
+              <span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, background: picked.color, marginRight: 8 }} />
+              <b>{nm(picked.who)}</b>
+              <span style={{ color: "var(--muted)" }}>
+                {" "}put in {val(picked.amount) != null ? `${money(val(picked.amount)!)} in ${stock.label} today` : `${fmt(picked.amount)} ${stock.ticker}`}
+                {coins.filter((c) => c.who === picked.who).length > 1 ? ` · ${coins.filter((c) => c.who === picked.who).length} contributions` : ""}
+              </span>
+              {picked.note && <span style={{ display: "block", marginTop: 4, fontSize: 14 }}>&ldquo;{picked.note}&rdquo;</span>}
+            </button>
+          )}
         </div>
         <div style={{ flex: "1 1 260px", minWidth: 0 }}>
           <p className="mono" style={{ fontSize: 12.5, letterSpacing: 1.4, color: "var(--gold)", margin: "0 0 10px", textTransform: "uppercase" }}>
-            {logo && <img src={logo} alt="" width={16} height={16} style={{ borderRadius: 4, background: "#fff", verticalAlign: "-3px", marginRight: 8 }} />}
             {stock.label} stock jar{JAR_LOCAL ? " · local test network" : ""}
           </p>
           <h1 className="serif" style={{ fontSize: "clamp(30px, 4.4vw, 42px)", lineHeight: 1.08, margin: "0 0 10px", wordBreak: "break-word" }}>
@@ -290,13 +350,17 @@ export default function JarPage() {
           <Stat
             big={state === "Opened" ? "opened" : state === "Refunding" ? "returning" : expired ? "past its last day" : beforeUnlock ? when(jar.unlockAt) : "ready to open"}
             small={state === "Collecting" && beforeUnlock ? "opens" : "status"} />
+          {state === "Collecting" && (
+            <Stat big={new Date(Number(jar.expiresAt) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
+              small="last day to open · after it, everyone gets their part back" />
+          )}
         </div>
         <p style={{ fontSize: 16, lineHeight: 1.55, margin: "18px 0 0" }}>
           {state === "Opened"
-            ? `Opened by ${nm(jar.recipient)}. The shares are theirs now.`
+            ? `Opened by ${nm(jar.recipient)}. The stock is theirs now.`
             : state === "Refunding"
-              ? "This jar could not reach its recipient, so every share goes back to whoever put it in. Nobody else can take it."
-              : `Until ${nm(jar.recipient)} opens it, every share still belongs to the person who put it in.`}
+              ? "This jar could not reach its recipient, so every part goes back to whoever put it in. Nobody else can take it."
+              : `Until ${nm(jar.recipient)} opens it, every part still belongs to the person who put it in.`}
         </p>
         {state === "Collecting" && (
           <p style={{ ...small, margin: "8px 0 0" }}>
@@ -383,19 +447,19 @@ export default function JarPage() {
           )}
 
           {isRecipient && canOpen && eligible && (
-            <button onClick={openJar} disabled={busy} style={{ ...btn, background: "var(--green)", color: "#04210f", marginBottom: 24 }}>
+            <button onClick={openJar} disabled={busy} style={{ ...btn, background: "var(--green)", color: "#fff", marginBottom: 24 }}>
               {step ?? "Open my jar"}
             </button>
           )}
 
           {stuck && (
-            <button onClick={enableRefunds} disabled={busy} style={{ ...btn, marginBottom: 24 }}>{step ?? "Return everyone's shares"}</button>
+            <button onClick={enableRefunds} disabled={busy} style={{ ...btn, marginBottom: 24 }}>{step ?? "Return everyone's parts"}</button>
           )}
 
           {state === "Refunding" && pending.length > 0 && (
             <section style={{ marginBottom: 28 }}>
-              <h2 style={h2}>Returning shares</h2>
-              <p style={small}>Anyone can press these. The shares only ever go to the person who put them in.</p>
+              <h2 style={h2}>Returning parts</h2>
+              <p style={small}>Anyone can press these. The parts only ever go to the person who put them in.</p>
               {pending.map((w) => (
                 <div key={w} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0" }}>
                   <span>{short(w)} · {fmt(owners.get(w) ?? 0n)}</span>
@@ -463,7 +527,26 @@ function QuoteLine({ quote, err, usd, ticker }: { quote: Quote | null; err: stri
       You pay {eth.toPrecision(3)} ETH and should get <b style={{ color: "var(--text)" }}>{got} {ticker}</b>{worth}.
       {min && <> At least {min} {ticker} after 1% slippage; if the price moves more, the swap is cancelled on chain and you keep your ETH (minus gas).</>}
       {" "}Route: LI.FI{quote.tool ? ` via ${quote.tool}` : ""}, on Base.
+      <Premium quote={quote} usd={n} />
     </p>
+  );
+}
+
+// How far the token's price right now sits from the real share's last price.
+// Tokenized stocks trade around the clock; the share does not, so on nights
+// and weekends the gap can grow. Said plainly before anyone signs.
+function Premium({ quote, usd }: { quote: Quote; usd: number }) {
+  if (!quote.refPriceUSD || !quote.toAmount) return null;
+  const tokens = Number(formatUnits(BigInt(quote.toAmount), DECIMALS));
+  if (!(tokens > 0)) return null;
+  const per = usd / tokens;
+  const gap = (per / quote.refPriceUSD - 1) * 100;
+  const at = quote.refTime ? new Date(quote.refTime * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" : "last close";
+  const head = Math.abs(gap) < 0.3 ? "About the same as" : `${Math.abs(gap).toFixed(1)}% ${gap > 0 ? "above" : "below"}`;
+  return (
+    <span style={{ display: "block", marginTop: 8, color: Math.abs(gap) >= 2 ? "var(--gold)" : "var(--muted)" }}>
+      {head} the real share: you pay about {money(per)} per share, Nasdaq price was {money(quote.refPriceUSD)} ({at}).
+    </span>
   );
 }
 

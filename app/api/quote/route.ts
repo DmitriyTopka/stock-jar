@@ -31,6 +31,19 @@ export async function GET(req: Request) {
 
   const wei = BigInt(Math.floor((usd / ethPrice) * 1e18));
 
+  // The real share's last price, so the page can say how far the token trades
+  // above or below it before anyone signs (weekends and nights can drift).
+  // One AAPLc follows one AAPL share: jar #1 holds 0.0028 AAPLc bought for
+  // $0.98, about $350 each, the Nasdaq price that day. If this source fails
+  // the line is simply left out; the swap does not depend on it.
+  const ref = await fetch(
+    `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(stock.ticker.replace(/c$/, ""))}?interval=1d&range=1d`,
+    { next: { revalidate: 300 }, headers: { "user-agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(2500) },
+  ).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  const refMeta = ref?.chart?.result?.[0]?.meta;
+  const refPriceUSD = Number(refMeta?.regularMarketPrice) > 0 ? Number(refMeta.regularMarketPrice) : null;
+  const refTime = Number(refMeta?.regularMarketTime) || null;
+
   const q = await fetch(
     `https://li.quest/v1/quote?fromChain=${BASE_CHAIN_ID}&toChain=${BASE_CHAIN_ID}` +
       `&fromToken=${NATIVE_ETH}&toToken=${stock.address}&fromAmount=${wei}` +
@@ -63,6 +76,9 @@ export async function GET(req: Request) {
     toAmountMin: d.estimate?.toAmountMin ?? null,
     fromAmountWei: String(wei),
     ethPriceUSD: ethPrice,
+    usd,
+    refPriceUSD,
+    refTime,
     tx: {
       to: d.transactionRequest.to,
       data: attributed,

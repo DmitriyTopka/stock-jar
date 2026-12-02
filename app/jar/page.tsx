@@ -1,7 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import JarArt from "@/components/JarArt";
+import { colorFor } from "@/components/JarArt";
+import JarPhoto from "@/components/JarPhoto";
+import type { JarCoin } from "@/lib/jarItems";
+
+// Pretend coins for the example jars on this page only. They are labelled as
+// an example; real jars always draw coins from the contract.
+const demo = (n: number): JarCoin[] => Array.from({ length: n }, (_, i) => ({ who: `example${i}`, color: colorFor(i), amount: 0n, note: "", index: i }));
 import { useViewOnly, VIEW_ONLY_NOTE } from "@/lib/geo";
 import { useAccount, useConnect, usePublicClient } from "wagmi";
 import { parseUnits, parseEventLogs, isAddress } from "viem";
@@ -98,10 +104,12 @@ export default function NewJar() {
           </p>
         </div>
         <div className="jarside" style={jarCard}>
-          <JarArt bands={[{ amount: 3 }, { amount: 2 }, { amount: 2 }, { amount: 1 }]} state="collecting" size={290} tag={preview} />
+          <div style={{ width: "100%", maxWidth: 420, borderRadius: 22, overflow: "hidden" }}>
+            <JarPhoto coins={demo(3)} state="collecting" ticker="AAPL" tag={preview} />
+          </div>
           <div style={{ display: "flex", justifyContent: "space-between", width: "100%", marginTop: 14, gap: 12, flexWrap: "wrap" }}>
             <span className="mono" style={{ fontSize: 12.5, color: "var(--muted)" }}>EXAMPLE JAR</span>
-            <span style={{ fontSize: 13, color: "var(--muted)" }}>Each colour is one friend. The tag fills in as you start yours.</span>
+            <span style={{ fontSize: 13, color: "var(--muted)" }}>One coin for every friend who chips in. The tag fills in as you start yours.</span>
           </div>
         </div>
       </section>
@@ -112,7 +120,9 @@ export default function NewJar() {
         <div className="states">
           {STATES.map((st) => (
             <div key={st.title} style={stateCard}>
-              <JarArt bands={st.bands} state={st.state} size={130} />
+              <div style={{ borderRadius: 16, overflow: "hidden", maxWidth: 260, margin: "0 auto" }}>
+                <JarPhoto coins={st.state === "collecting" ? demo(st.bands.length) : []} returning={st.state === "refunding" ? 3 : 0} state={st.state} ticker="AAPL" tag={{ to: "Masha", date: "Dec 24" }} />
+              </div>
               <p className="mono" style={{ fontSize: 12, color: "var(--gold)", margin: "16px 0 6px", letterSpacing: 1 }}>{st.step}</p>
               <h3 style={{ fontSize: 18, margin: "0 0 8px" }}>{st.title}</h3>
               <p style={{ ...small, margin: 0, fontSize: 14.5 }}>{st.text}</p>
@@ -162,7 +172,7 @@ export default function NewJar() {
               <label style={label}>Opens on</label>
               <input type="datetime-local" value={opensAt} onChange={(e) => setOpensAt(e.target.value)} style={input} />
 
-              <label style={label}>If nobody opens it, shares go back after</label>
+              <label style={label}>If nobody opens it, parts go back after</label>
               <div style={row}>
                 {[1, 7, 30, 90].map((d) => (
                   <button key={d} onClick={() => setGraceDays(d)}
@@ -213,7 +223,7 @@ export default function NewJar() {
           <h2 className="serif" style={h2}>Who holds the money</h2>
           <p className="serif" style={{ fontSize: 26, margin: "0 0 14px", color: "var(--gold)" }}>The contract does. Not me.</p>
           <p style={{ ...lead, marginBottom: 0 }}>
-            Every share sits in one public contract on Base and still counts as yours until the jar is opened.
+            Every part sits in one public contract on Base and still counts as yours until the jar is opened.
             It has no owner and no admin key, so the person who built Stock Jar can&apos;t touch it either.
             Anyone can read the code and every jar on Basescan.
           </p>
@@ -246,16 +256,16 @@ export default function NewJar() {
 }
 
 const STATES: { step: string; title: string; text: string; state: "collecting" | "opened" | "refunding"; bands: { amount: number }[] }[] = [
-  { step: "01 · COLLECTING", title: "Friends chip in", text: "Anyone with the link adds a share with a note. Until the day, each part still belongs to the person who put it in.", state: "collecting", bands: [{ amount: 3 }, { amount: 2 }, { amount: 1 }] },
+  { step: "01 · COLLECTING", title: "Friends chip in", text: "Anyone with the link adds their part with a note. Until the day, each part still belongs to the person who put it in.", state: "collecting", bands: [{ amount: 3 }, { amount: 2 }, { amount: 1 }] },
   { step: "02 · OPENED", title: "They open it on the day", text: "On the date you picked, the person it is for opens the jar and the stock lands in their wallet.", state: "opened", bands: [{ amount: 3 }, { amount: 2 }, { amount: 2 }, { amount: 1 }] },
-  { step: "03 · RETURNED", title: "Or everyone gets their part back", text: "If it can't reach them, or nobody opens it by its last day, each share goes back only to whoever put it in.", state: "refunding", bands: [{ amount: 2 }, { amount: 2 }, { amount: 1 }] },
+  { step: "03 · RETURNED", title: "Or everyone gets their part back", text: "If it can't reach them, or nobody opens it by its last day, each part goes back only to whoever put it in.", state: "refunding", bands: [{ amount: 2 }, { amount: 2 }, { amount: 1 }] },
 ];
 
 const lead: React.CSSProperties = { color: "var(--muted)", margin: "0 0 28px", fontSize: 17.5, lineHeight: 1.6, maxWidth: "52ch" };
 const eyebrow: React.CSSProperties = { fontSize: 12.5, letterSpacing: 1.6, textTransform: "uppercase", color: "var(--gold)", margin: "0 0 18px" };
 const h1: React.CSSProperties = { fontSize: "clamp(40px, 6vw, 64px)", lineHeight: 1.04, margin: "0 0 22px" };
 const h2: React.CSSProperties = { fontSize: "clamp(28px, 3.4vw, 38px)", lineHeight: 1.1, margin: "0 0 14px" };
-const jarCard: React.CSSProperties = { display: "flex", flexDirection: "column", alignItems: "center", padding: "36px 28px 22px", borderRadius: 28, border: "1px solid var(--line)", background: "radial-gradient(120% 80% at 50% 20%, #1d1913 0%, #120f0c 70%)" };
+const jarCard: React.CSSProperties = { display: "flex", flexDirection: "column", alignItems: "center", padding: "14px 14px 18px", borderRadius: 28, border: "1px solid var(--line)", background: "var(--card)" };
 const stateCard: React.CSSProperties = { padding: 24, borderRadius: 22, border: "1px solid var(--line)", background: "var(--card)" };
 const needCard: React.CSSProperties = { padding: 24, borderRadius: 22, border: "1px solid var(--line)", background: "var(--card)" };
 const needList: React.CSSProperties = { margin: 0, paddingLeft: 18, color: "var(--text)", fontSize: 15, lineHeight: 1.6, display: "grid", gap: 10 };
@@ -269,9 +279,9 @@ const small: React.CSSProperties = { color: "var(--muted)", fontSize: 13, margin
 const code: React.CSSProperties = { display: "block", wordBreak: "break-all", fontSize: 13, background: "var(--card)", padding: 12, borderRadius: 10 };
 const FAQ: [string, string][] = [
   ["Who holds the money until the jar opens?",
-    "Nobody. Each share sits in the jar contract and still counts as yours until the recipient opens the jar. The contract has no owner and no admin key, so neither we nor the person who started the jar can take it out."],
+    "Nobody. Each part sits in the jar contract and still counts as yours until the recipient opens the jar. The contract has no owner and no admin key, so neither we nor the person who started the jar can take it out."],
   ["What if the person never opens it, or can't receive it?",
-    "Every jar has a last day. After it, or as soon as the stock's own rules say the recipient can't hold it, anyone can switch the jar to returns, and each share goes back only to the wallet that put it in."],
+    "Every jar has a last day. After it, or as soon as the stock's own rules say the recipient can't hold it, anyone can switch the jar to returns, and each part goes back only to the wallet that put it in."],
   ["Is it real stock?",
     "It's a Coinbase Tokenized Stock on Base (AAPLc for Apple, and so on), issued by Coinbase. It is available to eligible users outside the United States only, and the token itself checks who may receive it."],
   ["What does it cost?",

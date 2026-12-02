@@ -8,8 +8,8 @@ const SCAN = `https://basescan.org/address/${JAR}#code`;
 function Mark() {
   return (
     <svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true">
-      <rect x="5" y="1" width="12" height="4" rx="1.5" fill="#e8b04b" />
-      <rect x="2.5" y="6" width="17" height="18.5" rx="5" fill="rgba(242,235,221,0.06)" stroke="#f2ebdd" strokeOpacity="0.7" strokeWidth="1.2" />
+      <rect x="5" y="1" width="12" height="4" rx="1.5" fill="#c8952f" />
+      <rect x="2.5" y="6" width="17" height="18.5" rx="5" fill="rgba(255,255,255,0.5)" stroke="#2a2118" strokeOpacity="0.6" strokeWidth="1.2" />
       <rect x="3.6" y="16" width="14.8" height="7.4" rx="3.4" fill="#c9785b" />
       <rect x="3.6" y="12.5" width="14.8" height="3.6" fill="#8fb39a" />
     </svg>
