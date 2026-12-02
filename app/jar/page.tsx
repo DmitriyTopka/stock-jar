@@ -121,7 +121,7 @@ export default function NewJar() {
           {STATES.map((st) => (
             <div key={st.title} style={stateCard}>
               <div style={{ borderRadius: 16, overflow: "hidden", maxWidth: 260, margin: "0 auto" }}>
-                <JarPhoto coins={demo(st.bands.length)} state={st.state} ticker="AAPL" tag={{ to: "Masha", date: "Dec 24" }} />
+                <JarPhoto coins={st.state === "collecting" ? demo(st.bands.length) : []} returning={st.state === "refunding" ? 3 : 0} state={st.state} ticker="AAPL" tag={{ to: "Masha", date: "Dec 24" }} />
               </div>
               <p className="mono" style={{ fontSize: 12, color: "var(--gold)", margin: "16px 0 6px", letterSpacing: 1 }}>{st.step}</p>
               <h3 style={{ fontSize: 18, margin: "0 0 8px" }}>{st.title}</h3>

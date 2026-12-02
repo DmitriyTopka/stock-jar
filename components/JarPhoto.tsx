@@ -13,47 +13,12 @@ import type { JarCoin } from "@/lib/jarItems";
 
 type State = "collecting" | "opened" | "refunding";
 
-// Photo is 1100 x 1366. Everything below is in percent of that frame.
-const W = 1100, H = 1366;
-const px = (x: number) => `${(x / W) * 100}%`;
-const py = (y: number) => `${(y / H) * 100}%`;
-// Inside of the glass: floor ellipse centre and half-axes, and the clip box.
-const FLOOR = { cx: 552, cy: 1085, rx: 200, ry: 44 };
-const CLIP = "inset(32% 27.6% 12.6% 28.2% round 7% 7% 14% 14%)";
-// The paper tag, as a polygon, so a copy of it can sit in front of the coins.
-const TAG = "polygon(63.1% 40.6%, 67.4% 35.1%, 72.8% 34.6%, 78.2% 38.1%, 85.5% 61.5%, 70.5% 65%)";
-const SLOT = { x: 552, y: 286 };
+import { W, H, CLIP, TAG, SLOT, heap, px, py } from "@/lib/jarLayout";
 
-// Where coin i of n lies: a loose heap on the floor, rows filled back to
-// front, then the next layer a little higher. Deterministic, so the same jar
-// always looks the same.
-function heap(n: number) {
-  const w = n > 24 ? 110 : n > 10 ? 140 : n > 4 ? 175 : 210;   // coin width in photo px
-  const perRow = Math.max(1, Math.floor((FLOOR.rx * 2 + w * 0.1) / (w * 0.78)));
-  const rows = 3;
-  const perLayer = perRow * rows;
-  const out: { x: number; y: number; w: number; rot: number; z: number }[] = [];
-  for (let i = 0; i < n; i++) {
-    const layer = Math.floor(i / perLayer);
-    const k = i % perLayer;
-    // fill the front row first so the first coins are in plain sight
-    const row = rows - 1 - Math.floor(k / perRow);   // 2 = front
-    const col = k % perRow;
-    const inLayer = Math.min(perLayer, n - layer * perLayer);
-    const rowCount = Math.min(perRow, inLayer - Math.floor(k / perRow) * perRow);
-    const s = Math.sin((i + 1) * 91.7) * 1000;
-    const r = (m: number) => (Math.sin(s * m) + 1) / 2;
-    const rowY = FLOOR.cy - FLOOR.ry * 0.9 + row * FLOOR.ry * 0.75;
-    const step = w * 0.78;
-    const x = FLOOR.cx + (col - (rowCount - 1) / 2) * step + (r(1) - 0.5) * w * 0.18 + (layer % 2 ? w * 0.25 : 0);
-    const y = rowY - layer * w * 0.15 - r(2) * w * 0.04;
-    out.push({ x, y, w: w * (0.95 + r(3) * 0.08), rot: (r(4) - 0.5) * 22, z: layer * 10 + row });
-  }
-  return { out, w };
-}
-
-export default function JarPhoto({ coins, state, ticker, tag, onPick }: {
+export default function JarPhoto({ coins, state, ticker, tag, onPick, returning = 0 }: {
   coins: JarCoin[];
+  // Illustration only: how many coins to show flying back out (home page).
+  returning?: number;
   state: State;
   ticker: string;
   tag: { to: string; date: string };
@@ -80,6 +45,9 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick }: {
   const { out } = useMemo(() => heap(coins.length), [coins.length]);
   const order = useMemo(() => coins.map((c, i) => ({ c, p: out[i], i })).sort((a, b) => a.p.z - b.p.z || a.p.y - b.p.y), [coins, out]);
   const opened = state === "opened";
+  // Each stock has its own coin, generated once: its colours and its ticker,
+  // never a company logo.
+  const coinSrc = ["AAPL", "NVDA", "META", "GOOGL"].includes(ticker) ? `/jar/coin-${ticker}.webp` : "/jar/coin.webp";
 
   const onMove = (e: React.PointerEvent) => {
     if (reduce) return;
@@ -102,10 +70,10 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick }: {
         <div style={{ position: "absolute", inset: 0, transformStyle: "preserve-3d", transition: "transform 0.5s cubic-bezier(.2,.8,.2,1)", transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)` }}>
           {/* 1. the jar photo */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/jar/jar-empty.webp" alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", userSelect: "none" }} />
+          <img src={opened ? "/jar/jar-opened.webp" : "/jar/jar-empty.webp"} alt="" draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", userSelect: "none" }} />
 
           {/* 2. coins, one per contribution */}
-          <div style={{ position: "absolute", inset: 0, clipPath: CLIP }}>
+          {!opened && <div style={{ position: "absolute", inset: 0, clipPath: CLIP }}>
             {order.map(({ c, p }) => {
               const falling = fresh.has(c.index);
               const leaving = opened;
@@ -115,24 +83,32 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick }: {
                   className={falling ? "jp-drop" : leaving ? "jp-rise" : ""}
                   style={{
                     position: "absolute", left: px(p.x - p.w / 2), top: py(p.y - p.w * 0.36), width: px(p.w),
-                    aspectRatio: "256 / 182", padding: 0, border: 0, background: "none", cursor: "pointer", containerType: "inline-size",
+                    aspectRatio: "320 / 224", padding: 0, border: 0, background: "none", cursor: "pointer", containerType: "inline-size",
                     transform: `rotate(${p.rot}deg)`,
                     ["--fromx" as string]: px(SLOT.x - p.x), ["--fromy" as string]: py(SLOT.y - p.y),
                   }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/jar/coin.webp" alt="" draggable={false} style={{ width: "100%", height: "100%", display: "block", filter: "drop-shadow(0 3px 3px rgba(80,55,20,.35))" }} />
-                  <span style={{ position: "absolute", left: 0, right: 0, top: "33%", textAlign: "center", fontFamily: "Georgia, serif", fontWeight: 700, fontSize: "22cqw", color: "#7a5418", textShadow: "0 1px 0 rgba(255,240,200,.6)", transform: "scaleY(.72)" }}>{ticker}</span>
-                  <span style={{ position: "absolute", left: "8%", right: "8%", top: "6%", bottom: "26%", borderRadius: "50%", boxShadow: `inset 0 0 0 2px ${c.color}`, opacity: 0.85 }} />
-                </button>
+                  <img src={coinSrc} alt="" draggable={false} style={{ width: "100%", height: "100%", display: "block", filter: "drop-shadow(0 3px 3px rgba(80,55,20,.35))" }} />
+</button>
               );
             })}
             {/* the glass veil: makes the coins sit behind the glass */}
             <div aria-hidden style={{ position: "absolute", inset: 0, pointerEvents: "none", background: "linear-gradient(90deg, rgba(255,255,255,.22) 0%, rgba(255,255,255,0) 14%, rgba(255,255,255,0) 86%, rgba(255,255,255,.18) 100%)" }} />
-          </div>
+          </div>}
+
+          {/* coins on their way back to the people who put them in */}
+          {returning > 0 && Array.from({ length: returning }, (_, i) => {
+            const ang = (i - (returning - 1) / 2) * 0.55;
+            return (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={`r${i}`} src={coinSrc} alt="" aria-hidden className="jp-return"
+                style={{ position: "absolute", width: px(150), left: px(SLOT.x - 75 + Math.sin(ang) * 300), top: py(SLOT.y - 140 - Math.cos(ang) * 90), transform: `rotate(${ang * 30}deg)`, animationDelay: `${i * 0.35}s`, filter: "drop-shadow(0 4px 6px rgba(80,55,20,.3))" }} />
+            );
+          })}
 
           {/* 3. the tag stays in front of the coins */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/jar/jar-empty.webp" alt="" aria-hidden draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", clipPath: TAG, pointerEvents: "none" }} />
+          <img src={opened ? "/jar/jar-opened.webp" : "/jar/jar-empty.webp"} alt="" aria-hidden draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", clipPath: TAG, pointerEvents: "none" }} />
           <div aria-hidden style={{ position: "absolute", left: px(735), top: py(585), width: px(150), transform: "rotate(-13.5deg)", transformOrigin: "left top", textAlign: "center", color: "#2a241b", pointerEvents: "none", containerType: "inline-size" }}>
             <div style={{ fontFamily: "var(--font-fraunces), Georgia, serif", fontStyle: "italic", fontSize: "17cqw", lineHeight: 1.08, overflowWrap: "anywhere" }}>For {tag.to.length > 14 ? tag.to.slice(0, 13) + "…" : tag.to}</div>
             <div style={{ fontFamily: "var(--font-geist-mono), monospace", fontSize: "11.5cqw", color: "#7a6a52", marginTop: "6cqw" }}>{tag.date}</div>
@@ -140,7 +116,7 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick }: {
 
           {/* the slot glows when the jar is waiting for its first coin or a coin is falling */}
           {(coins.length === 0 || fresh.size > 0) && state === "collecting" && <div aria-hidden className="jp-slot" style={{ left: px(SLOT.x - 95), top: py(SLOT.y - 8), width: px(190), height: py(16) }} />}
-          {opened && <div aria-hidden className="jp-burst" style={{ left: px(SLOT.x), top: py(SLOT.y) }} />}
+          {opened && <div aria-hidden className="jp-burst" style={{ left: px(SLOT.x - 20), top: py(SLOT.y - 40) }} />}
         </div>
       </div>
     </div>
