@@ -16,6 +16,10 @@ import { jarCoins, type JarCoin } from "@/lib/jarItems";
 // The turnable 3D jar loads on its own, only on this page and only in the
 // browser. Until it arrives, or where WebGL is missing, the flat jar stays.
 const Jar3D = dynamic(() => import("@/components/Jar3D"), { ssr: false, loading: () => null });
+import JarPhoto from "@/components/JarPhoto";
+// Which jar to draw: the photo with coins laid in by code (default), or the
+// turnable 3D one (kept as a fallback path, ?jar=3d).
+const USE_3D = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("jar") === "3d";
 
 type Jar = {
   token: `0x${string}`; recipient: `0x${string}`; creator: `0x${string}`;
@@ -84,7 +88,14 @@ export default function JarPage() {
     const order: string[] = totals ? [...totals.keys()] : [];
     for (const e of entries) { const w = e.who.toLowerCase(); if (!order.includes(w)) order.push(w); }
     const colors = new Map(order.map((w, i) => [w, colorFor(i)]));
-    return jarCoins(entries, refunded, colors);
+    const real = jarCoins(entries, refunded, colors);
+    // Local development only: ?demo=N fills the jar with N pretend coins to
+    // check the layout. Never active in a production build.
+    if (process.env.NODE_ENV !== "production" && typeof window !== "undefined") {
+      const n = Number(new URLSearchParams(window.location.search).get("demo") ?? 0);
+      for (let i = real.length; i < n; i++) real.push({ who: `0xdemo${i}`, color: colorFor(i), amount: 0n, note: "", index: 1000 + i });
+    }
+    return real;
   }, [entries, refunded, totals]);
   const [logo, setLogo] = useState<string | null>(null);
   const [isTest, setIsTest] = useState(false);
@@ -284,7 +295,9 @@ export default function JarPage() {
 
       <div style={{ display: "flex", gap: 28, alignItems: "center", margin: "20px 0 24px", flexWrap: "wrap" }}>
         <div className="jarstage" style={{ flex: "1 1 320px", maxWidth: 420, minWidth: 0, position: "relative", borderRadius: 24, overflow: "hidden", border: "1px solid var(--line)" }}>
-          {gl ? (
+          {!USE_3D ? (
+            <JarPhoto coins={coins} state={artState} ticker={stock.ticker.replace(/c$/, "")} tag={tagInfo} onPick={setPicked} />
+          ) : gl ? (
             <Jar3D coins={coins} state={artState} ticker={stock.ticker.replace(/c$/, "")} tag={tagInfo} onPick={setPicked} height={360} />
           ) : (
             <div style={{ padding: "18px 14px 6px", display: "flex", justifyContent: "center" }}>
@@ -294,7 +307,7 @@ export default function JarPage() {
           <p className="mono" style={{ position: "absolute", left: 0, right: 0, bottom: 10, margin: 0, textAlign: "center", fontSize: 11.5, color: "var(--muted)", letterSpacing: 0.4, pointerEvents: "none" }}>
             {coins.length === 0 && state === "Collecting"
               ? `Be the first to chip in · opens ${tagInfo.date}`
-              : `${coins.length} ${coins.length === 1 ? "coin" : "coins"} = ${coins.length} ${coins.length === 1 ? "contribution" : "contributions"}${gl ? " · drag to turn, tap a coin" : ""}`}
+              : `${coins.length} ${coins.length === 1 ? "coin" : "coins"} = ${coins.length} ${coins.length === 1 ? "contribution" : "contributions"}${USE_3D && gl ? " · drag to turn, tap a coin" : " · tap a coin"}`}
           </p>
           {picked && (
             <button type="button" onClick={() => setPicked(null)} style={{ position: "absolute", left: 12, right: 12, top: 12, textAlign: "left", font: "inherit", color: "var(--text)", background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14, padding: "10px 12px", cursor: "pointer" }}>
