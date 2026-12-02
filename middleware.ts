@@ -18,9 +18,17 @@ export function middleware(req: NextRequest) {
   // /unavailable page. Only the static preview images pass, and for a jar link
   // the /unavailable page carries that jar's preview tags, so a link pasted in
   // X still shows its card without serving the app to anyone.
-  const previewAsset = /^\/jar(\/\d{1,9})?\/opengraph-image$/.test(req.nextUrl.pathname);
+  const path = req.nextUrl.pathname;
+  const previewAsset = /^\/jar(\/\d{1,9})?\/opengraph-image$/.test(path);
+  // Read-only pages: a judge or visitor in the US can see what a jar is and
+  // check the proof, but the pages switch off every button that trades (see
+  // lib/geo.ts). The quote and price APIs, /gift, /claim and /shop stay closed.
+  const viewOnly =
+    /^\/(jar(\/\d{1,9})?|proof|api\/jar\/\d{1,9}|api\/stats|icon\.svg)$/.test(path) ||
+    (path === "/" && process.env.NEXT_PUBLIC_SITE === "jar");
+  const us = BLOCKED.has(country.toUpperCase());
 
-  if (BLOCKED.has(country.toUpperCase()) && !previewAsset) {
+  if (us && !previewAsset && !viewOnly) {
     const url = req.nextUrl.clone();
     const jar = /^\/jar\/(\d{1,9})$/.exec(req.nextUrl.pathname)?.[1];
     url.pathname = "/unavailable";
@@ -37,6 +45,7 @@ export function middleware(req: NextRequest) {
   }
   const res = NextResponse.next();
   res.headers.set("x-geo-country", country);
+  res.cookies.set("sj_geo", us ? "US" : "", { path: "/", sameSite: "lax", secure: true });
   return res;
 }
 

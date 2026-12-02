@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import JarArt from "@/components/JarArt";
+import { useViewOnly, VIEW_ONLY_NOTE } from "@/lib/geo";
 import { useAccount, useConnect, usePublicClient } from "wagmi";
 import { parseUnits, parseEventLogs, isAddress } from "viem";
 import { JAR_ABI, JAR_ADDRESS, JAR_CHAIN, JAR_STOCKS, DECIMALS, plainError } from "@/lib/jar";
@@ -26,6 +27,7 @@ export default function NewJar() {
   const [stats, setStats] = useState<{ realJars: number; realPeople: number } | null>(null);
   const [hasWallet, setHasWallet] = useState(true);
   const [walletLink, setWalletLink] = useState("https://go.cb-w.com/dapp");
+  const viewOnly = useViewOnly();
   useEffect(() => {
     setHasWallet(Boolean((window as unknown as { ethereum?: unknown }).ethereum));
     setWalletLink(`https://go.cb-w.com/dapp?cb_url=${encodeURIComponent(window.location.href)}`);
@@ -95,7 +97,14 @@ export default function NewJar() {
 
       {!JAR_ADDRESS && <p style={warn}>The jar contract is not deployed on this network yet.</p>}
 
-      {!isConnected ? (
+      {viewOnly !== false ? (
+        viewOnly && (
+          <div>
+            <p style={{ ...small, color: "#fbbf24", marginTop: 0 }}>{VIEW_ONLY_NOTE.replace("on this page", "on the jar and proof pages")}</p>
+            <a href="/proof" style={{ ...btn, display: "inline-block", textDecoration: "none" }}>See every jar and the live checks</a>
+          </div>
+        )
+      ) : !isConnected ? (
         hasWallet ? (
           <button onClick={() => connect({ connector: connectors[0] })} style={btn}>Connect wallet to start a jar</button>
         ) : (

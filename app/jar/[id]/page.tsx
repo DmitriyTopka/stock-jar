@@ -8,6 +8,7 @@ import { ERC20_ABI } from "@/lib/stockGift";
 import { JAR_ABI, JAR_ADDRESS, JAR_CHAIN, JAR_FROM_BLOCK, JAR_LOCAL, DECIMALS, STATE, plainError, short, stockByAddress } from "@/lib/jar";
 import { useJarTx } from "@/lib/useJarTx";
 import { useAttributedTx } from "@/lib/useAttributedTx";
+import { useViewOnly, VIEW_ONLY_NOTE } from "@/lib/geo";
 import JarArt, { colorFor } from "@/components/JarArt";
 
 type Jar = {
@@ -61,6 +62,7 @@ export default function JarPage() {
   const [isTest, setIsTest] = useState(false);
   const [hasWallet, setHasWallet] = useState(true);
   const [copied, setCopied] = useState(false);
+  const viewOnly = useViewOnly();
   useEffect(() => {
     setHasWallet(Boolean((window as unknown as { ethereum?: unknown }).ethereum));
   }, []);
@@ -265,7 +267,15 @@ export default function JarPage() {
         )}
       </div>
 
-      {!isConnected ? (
+      {viewOnly !== false ? (
+        viewOnly && (
+          <section style={{ marginBottom: 8 }}>
+            <p style={{ ...small, color: "#fbbf24", marginTop: 0 }}>{VIEW_ONLY_NOTE}</p>
+            <button onClick={copy} style={pillBtn}>{copied ? "Link copied" : "Copy link"}</button>
+            <a href="/proof" style={{ ...pillBtn, marginLeft: 8, textDecoration: "none", display: "inline-block" }}>See the proof</a>
+          </section>
+        )
+      ) : !isConnected ? (
         <section style={{ marginBottom: 8 }}>
           {hasWallet ? (
             <button onClick={() => connect({ connector: connectors[0] })} style={btn}>Connect wallet to chip in</button>
