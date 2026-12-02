@@ -139,3 +139,7 @@ a { color: inherit; }
 .jp-return { animation: jp-ret 3.2s ease-in-out infinite; }
 @keyframes jp-ret { 0% { translate: 0 30%; opacity: 0; } 25% { opacity: 1; } 75% { opacity: 1; } 100% { translate: 0 -40%; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .jp-glow, .jp-shadow-anim, .jp-return,.jp-rays, .jp-sparks i, .jp-float, .jp-drop, .jp-rise, .jp-slot, .jp-burst { animation: none !important; } }
+
+/* Ukrainian and Russian: a serif that has Cyrillic, so a heading never mixes two fonts. */
+html:lang(uk) .sj, html:lang(ru) .sj { --serif: var(--font-cyr), Georgia, serif; }
+html:lang(uk) .sj .serif, html:lang(ru) .sj .serif, html:lang(uk) .sj main h1, html:lang(ru) .sj main h1 { font-variation-settings: normal; letter-spacing: -0.01em; }
