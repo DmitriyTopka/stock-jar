@@ -17,3 +17,59 @@ html, body {
 }
 button { font: inherit; cursor: pointer; }
 a { color: inherit; }
+
+/* Stock Jar theme. Scoped to the jar and proof pages so the older
+   Gift a Share pages keep their look. Warm dark, real contrast, three
+   faces: Fraunces for the few lines that should feel like a gift card,
+   Geist for the interface, Geist Mono for every number and address. */
+.sj {
+  --bg: #0e0c0a;
+  --card: #17140f;
+  --card-hover: #1e1a14;
+  --line: #2a251e;
+  --text: #f2ebdd;
+  --muted: #a39a8b;
+  --cream: #f2ebdd;
+  --ink: #0e0c0a;
+  --gold: #e8b04b;
+  --blue: #0052ff;
+  --green: #7fc79a;
+  --serif: var(--font-fraunces), Georgia, serif;
+  --sans: var(--font-geist), -apple-system, "Segoe UI", sans-serif;
+  --mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-feature-settings: "ss01";
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+}
+.sj a { color: inherit; }
+.sj ::selection { background: var(--gold); color: var(--ink); }
+.sj .serif { font-family: var(--serif); font-weight: 500; letter-spacing: -0.01em; }
+.sj .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.sj .wrapx { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
+.sj .hero { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; align-items: center; }
+.sj .states { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.sj .split { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: start; }
+.sj .fcols { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 32px; }
+.sj .navx a { text-decoration: none; color: var(--muted); }
+.sj .navx a:hover { color: var(--text); }
+.sj .btn-cream { background: var(--cream); color: var(--ink); border: none; border-radius: 999px; padding: 14px 24px; font-size: 16px; font-weight: 600; text-decoration: none; display: inline-block; }
+.sj .btn-ghost { background: transparent; color: var(--text); border: 1px solid var(--line); border-radius: 999px; padding: 13px 22px; font-size: 15px; text-decoration: none; display: inline-block; }
+.sj .btn-ghost:hover { border-color: var(--muted); }
+.sj .proofline { font-family: var(--mono); font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+.sj .proofline a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+@media (max-width: 860px) {
+  .sj .hero, .sj .split, .sj .fcols { grid-template-columns: 1fr; gap: 32px; }
+  .sj .states { grid-template-columns: 1fr; }
+  .sj .hero .jarside { order: -1; }
+  .sj .navx .hide-sm { display: none; }
+}
+.sj svg { max-width: 100%; height: auto; }
+.sj .proofline { overflow-wrap: anywhere; }
+@media (max-width: 860px) {
+  .sj .jarside { padding: 24px 16px 18px !important; }
+}
+.sj code { overflow-wrap: anywhere; font-family: var(--mono); }
+.sj main h1 { font-family: var(--serif); font-weight: 500; }

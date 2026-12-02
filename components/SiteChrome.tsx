@@ -3,23 +3,30 @@
 // so a stranger opening a jar link sees the same facts a judge does.
 
 const JAR = process.env.NEXT_PUBLIC_JAR_ADDRESS ?? "";
+const SCAN = `https://basescan.org/address/${JAR}#code`;
+
+function Mark() {
+  return (
+    <svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true">
+      <rect x="5" y="1" width="12" height="4" rx="1.5" fill="#e8b04b" />
+      <rect x="2.5" y="6" width="17" height="18.5" rx="5" fill="rgba(242,235,221,0.06)" stroke="#f2ebdd" strokeOpacity="0.7" strokeWidth="1.2" />
+      <rect x="3.6" y="16" width="14.8" height="7.4" rx="3.4" fill="#c9785b" />
+      <rect x="3.6" y="12.5" width="14.8" height="3.6" fill="#8fb39a" />
+    </svg>
+  );
+}
 
 export function SiteHeader() {
   return (
-    <header style={bar}>
+    <header className="wrapx" style={bar}>
       <a href="/jar" style={brand} aria-label="Stock Jar home">
-        <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true">
-          <rect x="4" y="1" width="14" height="4" rx="1.5" fill="#26282f" stroke="#8a8f98" strokeWidth="1.2" />
-          <rect x="2" y="6" width="18" height="17" rx="5" fill="#141519" stroke="#8a8f98" strokeWidth="1.2" />
-          <rect x="3" y="15" width="16" height="7" rx="3" fill="#4f8cff" />
-          <rect x="3" y="12" width="16" height="3" fill="#4ade80" />
-        </svg>
-        <span>Stock Jar</span>
+        <Mark />
+        <span className="serif" style={{ fontSize: 21 }}>Stock Jar</span>
       </a>
-      <nav style={{ display: "flex", gap: 18, fontSize: 14 }}>
-        <a href="/jar" style={link}>Start a jar</a>
-        <a href="/proof" style={link}>Proof</a>
-        <a href="/shop" style={link}>Buy a share</a>
+      <nav className="navx" style={{ display: "flex", gap: 22, fontSize: 14.5, alignItems: "center" }}>
+        <a href="/jar#how" className="hide-sm">How it works</a>
+        <a href="/proof">Proof</a>
+        <a href="/jar#start" className="btn-ghost" style={{ padding: "8px 16px", color: "var(--text)" }}>Start a jar</a>
       </nav>
     </header>
   );
@@ -27,28 +34,39 @@ export function SiteHeader() {
 
 export function SiteFooter() {
   return (
-    <footer style={foot}>
-      <p style={{ margin: "0 0 8px" }}>
-        Built on Base. The jar contract is{" "}
-        <a href={`https://basescan.org/address/${JAR}#code`} target="_blank" rel="noreferrer" style={flink}>open source and verified</a>
-        {" "}and has no owner or admin key: nobody, including us, can move what is in a jar.
-      </p>
-      <p style={{ margin: "0 0 8px", color: "var(--text)" }}>
-        Stock Jar has no token and never will. Any token or airdrop using this name is not ours.
-      </p>
-      <p style={{ margin: "0 0 8px" }}>
-        Stocks are Coinbase Tokenized Stocks on Base, available to eligible users outside the United States only.
-        This is not investment advice, and this site never holds your funds or keys.
-      </p>
-      <p style={{ margin: 0 }}>
-        Made by <a href="https://x.com/SirenaMC2" target="_blank" rel="noreferrer" style={flink}>@SirenaMC2</a> on X. Questions and bug reports welcome there.
-      </p>
+    <footer style={{ borderTop: "1px solid var(--line)", marginTop: 72 }}>
+      <div className="wrapx fcols" style={{ padding: "40px 24px 56px", color: "var(--muted)", fontSize: 13.5, lineHeight: 1.65 }}>
+        <div>
+          <div style={{ display: "flex", gap: 10, alignItems: "center", color: "var(--text)", marginBottom: 12 }}>
+            <Mark /><span className="serif" style={{ fontSize: 18 }}>Stock Jar</span>
+          </div>
+          <p style={{ margin: "0 0 10px", maxWidth: "46ch" }}>
+            Built on Base. The jar contract has no owner and no admin key: nobody, including the person who
+            built it, can move what is in a jar.
+          </p>
+          <p style={{ margin: "0 0 10px", maxWidth: "46ch" }}>
+            Stocks are Coinbase Tokenized Stocks (AAPLc and others), available to eligible people outside the
+            United States. Not investment advice. This site never holds your money or your keys. Stock Jar has no token.
+          </p>
+        </div>
+        <div>
+          <p style={fhead}>Check it</p>
+          <a href={SCAN} target="_blank" rel="noreferrer" style={flink}>Contract on Basescan</a>
+          <a href="/proof" style={flink}>Live proof</a>
+          <a href={`https://repo.sourcify.dev/8453/${JAR}`} target="_blank" rel="noreferrer" style={flink}>Source on Sourcify</a>
+        </div>
+        <div>
+          <p style={fhead}>Talk to the builder</p>
+          <a href="https://x.com/SirenaMC2" target="_blank" rel="noreferrer" style={flink}>@SirenaMC2 on X</a>
+          <a href="https://farcaster.xyz/sirenamc" target="_blank" rel="noreferrer" style={flink}>Farcaster</a>
+          <a href="/shop" style={flink}>Gift a single share</a>
+        </div>
+      </div>
     </footer>
   );
 }
 
-const bar: React.CSSProperties = { maxWidth: 720, margin: "0 auto", padding: "20px 16px 0", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" };
-const brand: React.CSSProperties = { display: "flex", alignItems: "center", gap: 8, fontWeight: 700, fontSize: 17, textDecoration: "none" };
-const link: React.CSSProperties = { color: "var(--muted)", textDecoration: "none" };
-const foot: React.CSSProperties = { maxWidth: 720, margin: "0 auto", padding: "28px 16px 48px", borderTop: "1px solid var(--line)", color: "var(--muted)", fontSize: 13, lineHeight: 1.6 };
-const flink: React.CSSProperties = { color: "var(--text)" };
+const bar: React.CSSProperties = { display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, paddingTop: 22, paddingBottom: 6 };
+const brand: React.CSSProperties = { display: "flex", alignItems: "center", gap: 10, textDecoration: "none", color: "var(--text)" };
+const fhead: React.CSSProperties = { margin: "4px 0 10px", color: "var(--text)", fontSize: 12, textTransform: "uppercase", letterSpacing: 1.2 };
+const flink: React.CSSProperties = { display: "block", color: "var(--muted)", textDecoration: "none", marginBottom: 7 };

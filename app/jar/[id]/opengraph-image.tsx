@@ -41,24 +41,25 @@ export default async function Image({ params }: { params: Promise<{ id: string }
 
   return new ImageResponse(
     (
-      <div style={{ width: "100%", height: "100%", display: "flex", background: "#0a0b0d", color: "#f5f6f7", padding: 64, fontFamily: "sans-serif" }}>
+      <div style={{ width: "100%", height: "100%", display: "flex", background: "#0e0c0a", color: "#f2ebdd", padding: 64, fontFamily: "sans-serif" }}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center", marginRight: 64 }}>
-          <div style={{ width: 200, height: 26, borderRadius: 10, background: state === 1 ? "#4ade80" : "#26282f", border: "4px solid #8a8f98", marginBottom: 14 }} />
-          <div style={{ width: 260, height: jarH, borderRadius: 48, border: "6px solid #8a8f98", display: "flex", flexDirection: "column-reverse", overflow: "hidden", background: "#141519" }}>
+          <div style={{ width: 200, height: 26, borderRadius: 10, background: state === 1 ? "#7fc79a" : "#e8b04b", border: "4px solid #a39a8b", marginBottom: 14 }} />
+          <div style={{ width: 260, height: jarH, borderRadius: 48, border: "6px solid #a39a8b", display: "flex", flexDirection: "column-reverse", overflow: "hidden", background: "#14110d" }}>
             {bands.map((b, i) => (
               <div key={i} style={{ width: "100%", height: total > 0 ? (b / total) * jarH * fill : 0, background: PALETTE[i % PALETTE.length] }} />
             ))}
           </div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", justifyContent: "center", flex: 1 }}>
-          <div style={{ fontSize: 30, color: "#8a8f98", display: "flex" }}>A jar of {stock} stock{forWho ? ` for ${forWho}` : ""}</div>
-          <div style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.05, margin: "12px 0 28px", display: "flex" }}>{title.slice(0, 40)}</div>
+          <div style={{ fontSize: 28, color: "#e8b04b", letterSpacing: 3, display: "flex" }}>{`${stock} STOCK JAR`.toUpperCase()}</div>
+          <div style={{ fontSize: 70, fontWeight: 600, lineHeight: 1.05, margin: "12px 0 10px", display: "flex" }}>{forWho ? `For ${forWho}`.slice(0, 34) : title.slice(0, 34)}</div>
+          <div style={{ fontSize: 30, color: "#d8cfbf", margin: "0 0 26px", display: "flex" }}>{forWho && title.trim().toLowerCase() !== "jar" && title !== "Stock Jar" ? `“${title.slice(0, 48)}”` : "Friends chip in on real stock together"}</div>
           <div style={{ display: "flex", gap: 48, fontSize: 34 }}>
-            {inside && <div style={{ display: "flex", flexDirection: "column" }}><b>{inside}</b><span style={{ fontSize: 24, color: "#8a8f98" }}>inside</span></div>}
-            <div style={{ display: "flex", flexDirection: "column" }}><b>{people}</b><span style={{ fontSize: 24, color: "#8a8f98" }}>{people === 1 ? "person chipped in" : "people chipped in"}</span></div>
-            <div style={{ display: "flex", flexDirection: "column" }}><b>{status}</b><span style={{ fontSize: 24, color: "#8a8f98" }}>Base mainnet</span></div>
+            {inside && <div style={{ display: "flex", flexDirection: "column" }}><b>{inside}</b><span style={{ fontSize: 24, color: "#a39a8b" }}>inside</span></div>}
+            <div style={{ display: "flex", flexDirection: "column" }}><b>{people}</b><span style={{ fontSize: 24, color: "#a39a8b" }}>{people === 1 ? "person chipped in" : "people chipped in"}</span></div>
+            <div style={{ display: "flex", flexDirection: "column" }}><b>{status}</b><span style={{ fontSize: 24, color: "#a39a8b" }}>Base mainnet</span></div>
           </div>
-          <div style={{ fontSize: 28, color: "#4f8cff", marginTop: 40, display: "flex" }}>Chip in from $1 · stockgift-pi.vercel.app</div>
+          <div style={{ fontSize: 28, color: "#e8b04b", marginTop: 40, display: "flex" }}>Chip in from $1 · stockgift-pi.vercel.app</div>
         </div>
       </div>
     ),

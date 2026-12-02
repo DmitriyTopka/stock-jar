@@ -258,19 +258,25 @@ export default function JarPage() {
   return (
     <main style={wrap}>
       {isTest && (
-        <p style={{ ...small, color: "#fbbf24", margin: "12px 0 0" }}>
-          Test jar: the builder made it to check the live path. It is not counted as real use.
+        <p className="mono" style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0", letterSpacing: 0.4 }}>
+          TEST JAR · the builder made it to check the live path · not counted as real use
         </p>
       )}
 
-      <div style={{ display: "flex", gap: 20, alignItems: "center", margin: "16px 0 20px", flexWrap: "wrap" }}>
-        <JarArt bands={ownerList.map(([, a]) => ({ amount: Number(a) }))} state={artState} size={120} />
-        <div style={{ flex: "1 1 240px", minWidth: 0 }}>
-          <p style={{ ...lead, margin: "0 0 4px" }}>
-            {logo && <img src={logo} alt="" width={20} height={20} style={{ borderRadius: 4, background: "#fff", verticalAlign: "-4px", marginRight: 8 }} />}
-            A jar of {stock.label} stock for <b style={{ color: "var(--text)" }}>{nm(jar.recipient)}</b>{JAR_LOCAL ? " (local test network)" : ""}
+      <div style={{ display: "flex", gap: 28, alignItems: "center", margin: "20px 0 24px", flexWrap: "wrap" }}>
+        <div style={{ flex: "none", padding: "18px 14px 6px", borderRadius: 24, border: "1px solid var(--line)", background: "radial-gradient(120% 80% at 50% 20%, #1d1913 0%, #120f0c 70%)" }}>
+          <JarArt bands={ownerList.map(([, a]) => ({ amount: Number(a) }))} state={artState} size={170}
+            tag={{ to: nm(jar.recipient), date: new Date(Number(jar.unlockAt) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }) }} />
+        </div>
+        <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+          <p className="mono" style={{ fontSize: 12.5, letterSpacing: 1.4, color: "var(--gold)", margin: "0 0 10px", textTransform: "uppercase" }}>
+            {logo && <img src={logo} alt="" width={16} height={16} style={{ borderRadius: 4, background: "#fff", verticalAlign: "-3px", marginRight: 8 }} />}
+            {stock.label} stock jar{JAR_LOCAL ? " · local test network" : ""}
           </p>
-          <h1 style={{ fontSize: 34, margin: "0 0 4px", wordBreak: "break-word" }}>{title}</h1>
+          <h1 className="serif" style={{ fontSize: "clamp(30px, 4.4vw, 42px)", lineHeight: 1.08, margin: "0 0 10px", wordBreak: "break-word" }}>
+            For {nm(jar.recipient)}
+          </h1>
+          {title && title.trim().toLowerCase() !== "jar" && <p style={{ ...lead, margin: "0 0 6px", color: "var(--text)" }}>&ldquo;{title}&rdquo;</p>}
           <p style={{ ...small, margin: 0 }}>Started by {nm(jar.creator)}</p>
         </div>
       </div>
@@ -298,14 +304,30 @@ export default function JarPage() {
           </p>
         )}
         {state === "Collecting" && !eligible && (
-          <p style={{ ...small, color: "#fbbf24" }}>The stock&apos;s own rules no longer allow sending it to this recipient.</p>
+          <p style={{ ...small, color: "var(--gold)" }}>The stock&apos;s own rules no longer allow sending it to this recipient.</p>
         )}
       </div>
+
+      {state === "Collecting" && owners.size <= 1 && (
+        <div style={{ ...card, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+          <div>
+            <p className="serif" style={{ fontSize: 20, margin: "0 0 4px" }}>{owners.size === 0 ? "Nobody has chipped in yet." : "Just started. One friend so far."}</p>
+            <p style={{ ...small, margin: 0 }}>A jar fills up when the link goes round the family chat.</p>
+          </div>
+          <button onClick={copy} className="btn-cream" style={{ border: "none" }}>{copied ? "Link copied" : "Copy link to invite"}</button>
+        </div>
+      )}
+
+      {!JAR_LOCAL && (
+        <p className="proofline" style={{ margin: "0 0 18px" }}>
+          your part stays yours until they open it · contract <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{short(JAR_ADDRESS)}</a> · no admin key · <a href="/proof">live proof</a>
+        </p>
+      )}
 
       {viewOnly !== false ? (
         viewOnly && (
           <section style={{ marginBottom: 8 }}>
-            <p style={{ ...small, color: "#fbbf24", marginTop: 0 }}>{VIEW_ONLY_NOTE}</p>
+            <p style={{ ...small, color: "var(--gold)", marginTop: 0 }}>{VIEW_ONLY_NOTE}</p>
             <button onClick={copy} style={pillBtn}>{copied ? "Link copied" : "Copy link"}</button>
             <a href="/proof" style={{ ...pillBtn, marginLeft: 8, textDecoration: "none", display: "inline-block" }}>See the proof</a>
           </section>
@@ -384,7 +406,7 @@ export default function JarPage() {
           )}
 
           {mine > 0n && state === "Collecting" && (
-            <div style={{ ...card, borderColor: "var(--blue)" }}>
+            <div style={{ ...card, borderColor: "var(--gold)" }}>
               <p style={{ margin: 0 }}>You&apos;re a co-owner of <b>{title}</b>: {fmt(mine)} {stock?.ticker ?? ""}.</p>
               <div style={{ display: "flex", gap: 8, marginTop: 12, flexWrap: "wrap" }}>
                 <button onClick={() => navigator.clipboard?.writeText(link)} style={pillBtn}>Copy the jar link</button>
@@ -408,7 +430,7 @@ export default function JarPage() {
                 <span style={{ width: 10, height: 10, borderRadius: 999, flex: "none", background: colorOf.get(e.who.toLowerCase()) ?? "var(--muted)" }} />
                 <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{nm(e.who)}</span>
               </span>
-              <span style={{ color: "var(--muted)", whiteSpace: "nowrap" }}>{v != null ? money(v) : `${fmt(e.amount)} ${stock.ticker}`}</span>
+              <span className="mono" style={{ color: "var(--muted)", whiteSpace: "nowrap" }}>{v != null ? money(v) : `${fmt(e.amount)} ${stock.ticker}`}</span>
             </div>
             {e.note && <p style={{ margin: "6px 0 0 18px", fontSize: 15 }}>&ldquo;{e.note}&rdquo;</p>}
           </div>
@@ -430,7 +452,7 @@ function QuoteLine({ quote, err, usd, ticker }: { quote: Quote | null; err: stri
   const n = Number(usd);
   const box: React.CSSProperties = { ...small, margin: "10px 0 0", padding: "10px 12px", border: "1px solid var(--line)", borderRadius: 12 };
   if (!(n >= 1 && n <= 25000)) return <p style={box}>Enter between $1 and $25,000.</p>;
-  if (err) return <p style={{ ...box, color: "#fbbf24" }}>No price right now: {err}</p>;
+  if (err) return <p style={{ ...box, color: "var(--gold)" }}>No price right now: {err}</p>;
   if (!quote || quote.usd !== usd || !quote.toAmount) return <p style={box}>Getting a live price…</p>;
   const eth = Number(formatUnits(BigInt(quote.fromAmountWei), 18));
   const got = fmt(BigInt(quote.toAmount));
@@ -446,15 +468,15 @@ function QuoteLine({ quote, err, usd, ticker }: { quote: Quote | null; err: stri
 }
 
 function Stat({ big, small: s }: { big: string; small: string }) {
-  return <div><div style={{ fontSize: 22, fontWeight: 600 }}>{big}</div><div style={{ color: "var(--muted)", fontSize: 13 }}>{s}</div></div>;
+  return <div><div className="mono" style={{ fontSize: 22, fontWeight: 500 }}>{big}</div><div style={{ color: "var(--muted)", fontSize: 13 }}>{s}</div></div>;
 }
 
-const wrap: React.CSSProperties = { maxWidth: 620, margin: "0 auto", padding: "28px 16px 56px" };
+const wrap: React.CSSProperties = { maxWidth: 720, margin: "0 auto", padding: "28px 24px 24px" };
 const backLink: React.CSSProperties = { color: "var(--muted)", fontSize: 14 };
 const lead: React.CSSProperties = { color: "var(--muted)", fontSize: 16, lineHeight: 1.6 };
-const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 16, padding: 20, background: "var(--card)", marginBottom: 24 };
-const h2: React.CSSProperties = { fontSize: 20, margin: "0 0 12px" };
-const btn: React.CSSProperties = { background: "var(--blue)", color: "#fff", border: "none", borderRadius: 12, padding: "14px 22px", fontSize: 16, fontWeight: 600 };
+const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 20, padding: 22, background: "var(--card)", marginBottom: 20 };
+const h2: React.CSSProperties = { fontSize: 24, margin: "0 0 12px", fontFamily: "var(--serif)", fontWeight: 500 };
+const btn: React.CSSProperties = { background: "var(--cream)", color: "var(--ink)", border: "none", borderRadius: 999, padding: "14px 24px", fontSize: 16, fontWeight: 600 };
 const pillBtn: React.CSSProperties = { background: "transparent", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "10px 16px", fontSize: 14 };
 const label: React.CSSProperties = { display: "block", color: "var(--muted)", fontSize: 13, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.5 };
 const input: React.CSSProperties = { width: "100%", background: "var(--bg)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 20 };
