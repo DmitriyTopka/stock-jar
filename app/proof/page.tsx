@@ -1,10 +1,14 @@
 import { BaseError, ContractFunctionRevertedError } from "viem";
 import { JAR_ABI, JAR_ADDRESS } from "@/lib/jar";
 import { pub, fmtDate, fmtUsd, basenames } from "@/lib/jarServer";
-import { jarStats } from "@/lib/jarStats";
+import { unstable_cache } from "next/cache";
+import { jarStats, type Stats } from "@/lib/jarStats";
 import deployment from "@/lib/stockJarDeployment.json";
 
-export const revalidate = 60;
+// Rendered on request, not at build time: a public RPC hitting its rate limit
+// during a deploy must not fail the build. The chain reads below are cached for
+// 60 seconds, so this costs no more RPC calls than the old 60 s revalidation.
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Proof · Stock Jar", description: "Every Stock Jar number, read live from Base mainnet." };
 
 const AAPLC = "0xb200000000000000000000C2e324d24d7eEcd1fb";
@@ -16,7 +20,7 @@ const SCAN = "https://basescan.org";
 // Ask the live contract, right now, whether it would make a jar of real Apple
 // stock for a sanctioned wallet and for an ordinary one. Nothing is sent; this
 // is a read-only simulation against Base mainnet.
-async function wouldCreate(recipient: string): Promise<{ ok: boolean; reason: string }> {
+async function checkCreate(recipient: string): Promise<{ ok: boolean; reason: string }> {
   const now = BigInt(Math.floor(Date.now() / 1000));
   try {
     await pub.simulateContract({
@@ -34,11 +38,20 @@ async function wouldCreate(recipient: string): Promise<{ ok: boolean; reason: st
   }
 }
 
+const wouldCreate = unstable_cache(checkCreate, ["proof-would-create-v1"], { revalidate: 60 });
+
+const EMPTY: Stats = { rows: [], realJars: 0, realPeople: 0, realUSD: 0, opened: 0, refundedJars: 0, at: new Date(0).toISOString() };
+
 const STATE = ["collecting", "opened", "returned to everyone"];
 
 export default async function Proof() {
-  const [stats, blocked, normal] = await Promise.all([jarStats(), wouldCreate(SANCTIONED), wouldCreate(ORDINARY)]);
-  const names = await basenames(stats.rows.map((r) => r.recipient));
+  const [read, blocked, normal] = await Promise.all([
+    jarStats().then((s) => s, () => null),
+    wouldCreate(SANCTIONED),
+    wouldCreate(ORDINARY),
+  ]);
+  const stats = read ?? EMPTY;
+  const names = read ? await basenames(stats.rows.map((r) => r.recipient)).catch(() => ({} as Record<string, string>)) : {};
   const nm = (a: string) => names[a.toLowerCase()] ?? `${a.slice(0, 6)}…${a.slice(-4)}`;
   const firstRefund = stats.rows.find((r) => !r.test && r.state === 2);
   const firstOpen = stats.rows.find((r) => !r.test && r.state === 1);
@@ -47,6 +60,7 @@ export default async function Proof() {
     <main style={wrap}>
       <h1 style={{ fontSize: 32, margin: "0 0 8px" }}>Proof</h1>
       <p style={lead}>Everything on this page is read from Base mainnet when you load it. Test jars are shown but never counted.</p>
+      {!read && <p style={{ ...lead, color: "#fbbf24" }}>The public Base RPC is busy right now, so the jar numbers could not be read. Reload in a minute.</p>}
 
       <section style={card}>
         <h2 style={h2}>Real use</h2>
@@ -84,7 +98,7 @@ export default async function Proof() {
       </section>
 
       <h2 style={{ ...h2, marginTop: 8 }}>Every jar</h2>
-      {stats.rows.length === 0 && <p style={muted}>No jars yet.</p>}
+      {read && stats.rows.length === 0 && <p style={muted}>No jars yet.</p>}
       {stats.rows.map((r) => (
         <a key={r.id} href={`/jar/${r.id}`} style={row}>
           <div style={{ minWidth: 0 }}>
@@ -97,7 +111,7 @@ export default async function Proof() {
           </div>
         </a>
       ))}
-      <p style={{ ...muted, fontSize: 13, marginTop: 20 }}>Read at {fmtDate(Math.floor(new Date(stats.at).getTime() / 1000))}.</p>
+      {read && <p style={{ ...muted, fontSize: 13, marginTop: 20 }}>Read at {fmtDate(Math.floor(new Date(stats.at).getTime() / 1000))}.</p>}
     </main>
   );
 }
