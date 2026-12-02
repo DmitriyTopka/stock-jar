@@ -28,7 +28,7 @@ type Jar = {
 type Quote = {
   usd: string; at: number; tool: string | null;
   toAmount: string | null; toAmountMin: string | null; toAmountUSD: string | null;
-  fromAmountWei: string; tx: { to: `0x${string}`; data: `0x${string}`; value?: string };
+  fromAmountWei: string; refPriceUSD?: number | null; refTime?: number | null; tx: { to: `0x${string}`; data: `0x${string}`; value?: string };
 };
 const QUOTE_TTL = 45_000;
 type Entry = { who: `0x${string}`; amount: bigint; note: string; block: bigint };
@@ -343,6 +343,10 @@ export default function JarPage() {
           <Stat
             big={state === "Opened" ? "opened" : state === "Refunding" ? "returning" : expired ? "past its last day" : beforeUnlock ? when(jar.unlockAt) : "ready to open"}
             small={state === "Collecting" && beforeUnlock ? "opens" : "status"} />
+          {state === "Collecting" && (
+            <Stat big={new Date(Number(jar.expiresAt) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}
+              small="last day to open · after it, everyone gets their part back" />
+          )}
         </div>
         <p style={{ fontSize: 16, lineHeight: 1.55, margin: "18px 0 0" }}>
           {state === "Opened"
@@ -516,7 +520,26 @@ function QuoteLine({ quote, err, usd, ticker }: { quote: Quote | null; err: stri
       You pay {eth.toPrecision(3)} ETH and should get <b style={{ color: "var(--text)" }}>{got} {ticker}</b>{worth}.
       {min && <> At least {min} {ticker} after 1% slippage; if the price moves more, the swap is cancelled on chain and you keep your ETH (minus gas).</>}
       {" "}Route: LI.FI{quote.tool ? ` via ${quote.tool}` : ""}, on Base.
+      <Premium quote={quote} usd={n} />
     </p>
+  );
+}
+
+// How far the token's price right now sits from the real share's last price.
+// Tokenized stocks trade around the clock; the share does not, so on nights
+// and weekends the gap can grow. Said plainly before anyone signs.
+function Premium({ quote, usd }: { quote: Quote; usd: number }) {
+  if (!quote.refPriceUSD || !quote.toAmount) return null;
+  const tokens = Number(formatUnits(BigInt(quote.toAmount), DECIMALS));
+  if (!(tokens > 0)) return null;
+  const per = usd / tokens;
+  const gap = (per / quote.refPriceUSD - 1) * 100;
+  const at = quote.refTime ? new Date(quote.refTime * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) + " UTC" : "last close";
+  const head = Math.abs(gap) < 0.3 ? "About the same as" : `${Math.abs(gap).toFixed(1)}% ${gap > 0 ? "above" : "below"}`;
+  return (
+    <span style={{ display: "block", marginTop: 8, color: Math.abs(gap) >= 2 ? "var(--gold)" : "var(--muted)" }}>
+      {head} the real share: you pay about {money(per)} per share, Nasdaq price was {money(quote.refPriceUSD)} ({at}).
+    </span>
   );
 }
 

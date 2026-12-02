@@ -59,7 +59,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             <div style={{ display: "flex", flexDirection: "column" }}><b>{people}</b><span style={{ fontSize: 24, color: "#a39a8b" }}>{people === 1 ? "person chipped in" : "people chipped in"}</span></div>
             <div style={{ display: "flex", flexDirection: "column" }}><b>{status}</b><span style={{ fontSize: 24, color: "#a39a8b" }}>Base mainnet</span></div>
           </div>
-          <div style={{ fontSize: 28, color: "#e8b04b", marginTop: 40, display: "flex" }}>Chip in from $1 · stockgift-pi.vercel.app</div>
+          <div style={{ fontSize: 28, color: "#e8b04b", marginTop: 40, display: "flex" }}>Chip in from $1 in ETH · stockgift-pi.vercel.app</div>
         </div>
       </div>
     ),

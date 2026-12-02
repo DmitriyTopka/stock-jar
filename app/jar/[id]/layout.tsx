@@ -13,7 +13,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     const [log, meta, names] = await Promise.all([jarLog(BigInt(id)), stockMeta(jar.token), basenames([jar.recipient])]);
     const who = names[jar.recipient.toLowerCase()] ?? "someone";
     const title = `${log.title ?? `Jar #${id}`} · Stock Jar`;
-    const description = `A jar of ${meta.label ?? "real"} stock for ${who}. ${log.owners.length} ${log.owners.length === 1 ? "person has" : "people have"} chipped in. Add yours from $1.`;
+    const description = `A jar of ${meta.label ?? "real"} stock for ${who}. ${log.owners.length} ${log.owners.length === 1 ? "person has" : "people have"} chipped in. Add yours from $1, paid in ETH on Base.`;
     return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
   } catch {
     return { title: "Stock Jar", description: "Chip in on real stock, together." };
