@@ -1278,5 +1278,15 @@
     "key": "View only from the United States. Coinbase Tokenized Stocks are not available to U.S. persons, so chipping in, opening and returning are switched off here. Everything on the jar and proof pages is still read live from Base mainnet.",
     "where": "home /jar (US visitors only)",
     "note": "notice for visitors from the United States"
+  },
+  {
+    "key": "Other amount, in dollars",
+    "where": "jar page, chip in form",
+    "note": "screen reader label for the amount field"
+  },
+  {
+    "key": "Chip in for {name}",
+    "where": "jar page, sticky button at the bottom on phones",
+    "note": "button, short; {name} is the recipient's name"
   }
 ]

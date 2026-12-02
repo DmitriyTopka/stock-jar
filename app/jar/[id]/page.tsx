@@ -394,6 +394,7 @@ export default function JarPage() {
         </div>
       )}
 
+      <div id="act" style={{ scrollMarginTop: 80 }} />
       {viewOnly !== false ? (
         viewOnly && (
           <section style={{ marginBottom: 8 }}>
@@ -436,7 +437,11 @@ export default function JarPage() {
                 <>
                   <label style={label}>{t("How much, in dollars (paid in ETH)")}</label>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    <input value={usd} onChange={(e) => setUsd(e.target.value)} inputMode="decimal" style={{ ...input, marginBottom: 0, maxWidth: 140 }} />
+                    {["5", "10", "25"].map((v) => (
+                      <button key={v} type="button" onClick={() => setUsd(v)}
+                        style={{ ...pill, borderColor: usd === v ? "var(--text)" : "var(--line)", borderWidth: usd === v ? 2 : 1 }}>${v}</button>
+                    ))}
+                    <input value={usd} onChange={(e) => setUsd(e.target.value)} inputMode="decimal" aria-label={t("Other amount, in dollars")} style={{ ...input, marginBottom: 0, maxWidth: 110 }} />
                     <button onClick={buyAndContribute} disabled={busy} style={{ ...btn, opacity: busy ? 0.5 : 1 }}>{step ?? t("Buy {stock} and put it in", { stock: stock.label })}</button>
                   </div>
                   <QuoteLine quote={quote} err={quoteErr} usd={usd} ticker={stock.ticker} />
@@ -520,6 +525,9 @@ export default function JarPage() {
           {t("Test jar: the builder made it to check the live path. It is not counted as real use.")}
         </p>
       )}
+      {state === "Collecting" && beforeUnlock && !expired && viewOnly === false && (
+        <a href="#act" className="sj-sticky btn-cream">{t("Chip in for {name}", { name: tagName })}</a>
+      )}
     </main>
   );
 }
@@ -582,4 +590,5 @@ const btn: React.CSSProperties = { background: "var(--cream)", color: "var(--ink
 const pillBtn: React.CSSProperties = { background: "transparent", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "10px 16px", fontSize: 14 };
 const label: React.CSSProperties = { display: "block", color: "var(--gold)", fontSize: 13, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 };
 const input: React.CSSProperties = { width: "100%", background: "var(--bg)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 20 };
+const pill: React.CSSProperties = { background: "var(--card)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "12px 18px", fontSize: 16, fontWeight: 600, cursor: "pointer" };
 const small: React.CSSProperties = { color: "var(--muted)", fontSize: 14.5, lineHeight: 1.55 };
