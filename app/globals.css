@@ -23,26 +23,32 @@ a { color: inherit; }
    faces: Fraunces for the few lines that should feel like a gift card,
    Geist for the interface, Geist Mono for every number and address. */
 .sj {
-  --bg: #0e0c0a;
-  --card: #17140f;
-  --card-hover: #1e1a14;
-  --line: #2a251e;
-  --text: #f2ebdd;
-  --muted: #a39a8b;
-  --cream: #f2ebdd;
-  --ink: #0e0c0a;
-  --gold: #e8b04b;
+  /* Light and warm: a gift, not a trading terminal. The page colour is picked
+     from the wall behind the generated jar so the photo does not look pasted.
+     --cream / --ink are the main button's fill and text. */
+  --bg: #f4ead8;
+  --card: #fffaf1;
+  --card-hover: #fff6e6;
+  --line: #e4d5b8;
+  --text: #2a2118;
+  --muted: #7a6b55;
+  --cream: #2a2118;
+  --ink: #fbf4e6;
+  --gold: #a46f1c;
   --blue: #0052ff;
-  --green: #7fc79a;
+  --green: #2f7d4f;
   --serif: var(--font-fraunces), Georgia, serif;
   --sans: var(--font-geist), -apple-system, "Segoe UI", sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
   min-height: 100vh;
-  background: var(--bg);
+  background-color: var(--bg);
   color: var(--text);
   font-family: var(--sans);
   font-feature-settings: "ss01";
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E"), linear-gradient(to bottom, rgba(244,234,216,0) 0, rgba(244,234,216,0) 28vw, #f4ead8 55.8vw), url(/jar/bg-wide.webp);
+  background-size: auto, 100% 55.8vw, 100% auto;
+  background-repeat: repeat, no-repeat, no-repeat;
+  background-position: 0 0, center top, center top;
 }
 .sj a { color: inherit; }
 .sj ::selection { background: var(--gold); color: var(--ink); }

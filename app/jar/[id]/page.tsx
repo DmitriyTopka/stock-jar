@@ -440,7 +440,7 @@ export default function JarPage() {
           )}
 
           {isRecipient && canOpen && eligible && (
-            <button onClick={openJar} disabled={busy} style={{ ...btn, background: "var(--green)", color: "#04210f", marginBottom: 24 }}>
+            <button onClick={openJar} disabled={busy} style={{ ...btn, background: "var(--green)", color: "#fff", marginBottom: 24 }}>
               {step ?? "Open my jar"}
             </button>
           )}
