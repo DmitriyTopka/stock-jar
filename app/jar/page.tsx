@@ -86,7 +86,7 @@ export default function NewJar() {
     <main>
       <section className="wrapx hero" style={{ paddingTop: 48, paddingBottom: 24 }}>
         <div>
-          <p className="mono" style={eyebrow}>Group gifts on Base</p>
+          <p style={eyebrow}>Group gifts on Base</p>
           <h1 className="serif" style={h1}>Chip in on real stock, together.</h1>
           <p style={lead}>
             Friends each put a few dollars of Apple, Nvidia, Alphabet or Meta stock into one jar for someone they
@@ -104,7 +104,7 @@ export default function NewJar() {
           </p>
         </div>
         <div className="jarside" style={jarCard}>
-          <div style={{ width: "100%", maxWidth: 420, borderRadius: 22, overflow: "hidden" }}>
+          <div style={{ width: "100%", maxWidth: 440 }}>
             <JarPhoto coins={demo(3)} state="collecting" ticker="AAPL" tag={preview} />
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", width: "100%", marginTop: 14, gap: 12, flexWrap: "wrap" }}>
@@ -114,13 +114,14 @@ export default function NewJar() {
         </div>
       </section>
 
-      <section id="how" className="wrapx" style={{ paddingTop: 64 }}>
-        <h2 className="serif" style={h2}>One jar, three ways it can end</h2>
-        <p style={{ ...lead, maxWidth: "60ch" }}>Nobody holds the money in between. The jar does, and it only ever lets the stock go one of two ways.</p>
+      <div style={{ background: "var(--dark)", marginTop: 64, padding: "64px 0 72px" }}>
+      <section id="how" className="wrapx">
+        <h2 className="serif" style={{ ...h2, color: "#f6ecda" }}>One jar, three ways it can end</h2>
+        <p style={{ ...lead, maxWidth: "60ch", color: "#d9c8aa" }}>Nobody holds the money in between. The jar does, and it only ever lets the stock go one of two ways.</p>
         <div className="states">
           {STATES.map((st) => (
             <div key={st.title} style={stateCard}>
-              <div style={{ borderRadius: 16, overflow: "hidden", maxWidth: 260, margin: "0 auto" }}>
+              <div style={{ maxWidth: 260, margin: "0 auto" }}>
                 <JarPhoto coins={st.state === "collecting" ? demo(st.bands.length) : []} returning={st.state === "refunding" ? 3 : 0} state={st.state} ticker="AAPL" tag={{ to: "Masha", date: "Dec 24" }} />
               </div>
               <p className="mono" style={{ fontSize: 12, color: "var(--gold)", margin: "16px 0 6px", letterSpacing: 1 }}>{st.step}</p>
@@ -130,6 +131,7 @@ export default function NewJar() {
           ))}
         </div>
       </section>
+      </div>
 
       <section id="start" className="wrapx split" style={{ paddingTop: 72 }}>
         <div>
@@ -261,22 +263,22 @@ const STATES: { step: string; title: string; text: string; state: "collecting" |
   { step: "03 · RETURNED", title: "Or everyone gets their part back", text: "If it can't reach them, or nobody opens it by its last day, each part goes back only to whoever put it in.", state: "refunding", bands: [{ amount: 2 }, { amount: 2 }, { amount: 1 }] },
 ];
 
-const lead: React.CSSProperties = { color: "var(--muted)", margin: "0 0 28px", fontSize: 17.5, lineHeight: 1.6, maxWidth: "52ch" };
-const eyebrow: React.CSSProperties = { fontSize: 12.5, letterSpacing: 1.6, textTransform: "uppercase", color: "var(--gold)", margin: "0 0 18px" };
+const lead: React.CSSProperties = { color: "var(--muted)", margin: "0 0 28px", fontSize: 18, lineHeight: 1.55, maxWidth: "52ch" };
+const eyebrow: React.CSSProperties = { fontSize: 13, fontWeight: 600, letterSpacing: 1.4, textTransform: "uppercase", color: "var(--gold)", margin: "0 0 18px", fontFamily: "var(--sans)" };
 const h1: React.CSSProperties = { fontSize: "clamp(40px, 6vw, 64px)", lineHeight: 1.04, margin: "0 0 22px" };
 const h2: React.CSSProperties = { fontSize: "clamp(28px, 3.4vw, 38px)", lineHeight: 1.1, margin: "0 0 14px" };
-const jarCard: React.CSSProperties = { display: "flex", flexDirection: "column", alignItems: "center", padding: "14px 14px 18px", borderRadius: 28, border: "1px solid var(--line)", background: "var(--card)" };
-const stateCard: React.CSSProperties = { padding: 24, borderRadius: 22, border: "1px solid var(--line)", background: "var(--card)" };
-const needCard: React.CSSProperties = { padding: 24, borderRadius: 22, border: "1px solid var(--line)", background: "var(--card)" };
+const jarCard: React.CSSProperties = { display: "flex", flexDirection: "column", alignItems: "center", padding: 0 };
+const stateCard: React.CSSProperties = { padding: 24, borderRadius: 22, border: "1px solid var(--line)", background: "var(--card)", boxShadow: "var(--shadow)" };
+const needCard: React.CSSProperties = { padding: 24, borderRadius: 22, border: "1px solid var(--line)", background: "var(--card)", boxShadow: "var(--shadow)" };
 const needList: React.CSSProperties = { margin: 0, paddingLeft: 18, color: "var(--text)", fontSize: 15, lineHeight: 1.6, display: "grid", gap: 10 };
 const warn: React.CSSProperties = { color: "var(--gold)", fontSize: 15 };
 const btn: React.CSSProperties = { background: "var(--cream)", color: "var(--ink)", border: "none", borderRadius: 999, padding: "14px 24px", fontSize: 16, fontWeight: 600 };
 const pill: React.CSSProperties = { background: "transparent", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "10px 18px", fontSize: 15 };
 const row: React.CSSProperties = { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 24 };
-const label: React.CSSProperties = { display: "block", color: "var(--muted)", fontSize: 13, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.5 };
-const input: React.CSSProperties = { width: "100%", background: "var(--card)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 24 };
-const small: React.CSSProperties = { color: "var(--muted)", fontSize: 13, marginTop: 12, lineHeight: 1.6 };
-const code: React.CSSProperties = { display: "block", wordBreak: "break-all", fontSize: 13, background: "var(--card)", padding: 12, borderRadius: 10 };
+const label: React.CSSProperties = { display: "block", color: "var(--gold)", fontSize: 13, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 };
+const input: React.CSSProperties = { width: "100%", background: "var(--card)", boxShadow: "var(--shadow)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 24 };
+const small: React.CSSProperties = { color: "var(--muted)", fontSize: 14.5, marginTop: 12, lineHeight: 1.55 };
+const code: React.CSSProperties = { display: "block", wordBreak: "break-all", fontSize: 13, background: "var(--card)", boxShadow: "var(--shadow)", padding: 12, borderRadius: 10 };
 const FAQ: [string, string][] = [
   ["Who holds the money until the jar opens?",
     "Nobody. Each part sits in the jar contract and still counts as yours until the recipient opens the jar. The contract has no owner and no admin key, so neither we nor the person who started the jar can take it out."],

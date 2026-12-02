@@ -5,7 +5,7 @@ import { Fraunces, Geist, Geist_Mono } from "next/font/google";
 
 // Only defines CSS variables; the Stock Jar theme (.sj) picks them up, the
 // older Gift a Share pages keep their system font.
-const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", weight: ["400", "500", "600"], display: "swap" });
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", axes: ["SOFT", "opsz"], display: "swap" });
 const geist = Geist({ subsets: ["latin"], variable: "--font-geist", display: "swap" });
 const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" });
 

@@ -295,14 +295,9 @@ export default function JarPage() {
 
   return (
     <main style={wrap}>
-      {isTest && (
-        <p className="mono" style={{ fontSize: 12, color: "var(--muted)", margin: "8px 0 0", letterSpacing: 0.4 }}>
-          TEST JAR · the builder made it to check the live path · not counted as real use
-        </p>
-      )}
 
       <div style={{ display: "flex", gap: 28, alignItems: "center", margin: "20px 0 24px", flexWrap: "wrap" }}>
-        <div className="jarstage" style={{ flex: "1 1 320px", maxWidth: 420, minWidth: 0, position: "relative", borderRadius: 24, overflow: "hidden", border: "1px solid var(--line)" }}>
+        <div className="jarstage" style={{ flex: "1 1 320px", maxWidth: 420, minWidth: 0, position: "relative" }}>
           {!USE_3D ? (
             <JarPhoto ready={entriesReady} coins={coins} state={artState} ticker={stock.ticker.replace(/c$/, "")} tag={tagInfo} onPick={setPicked} />
           ) : gl ? (
@@ -318,7 +313,7 @@ export default function JarPage() {
               : `${coins.length} ${coins.length === 1 ? "coin" : "coins"} = ${coins.length} ${coins.length === 1 ? "contribution" : "contributions"}${USE_3D && gl ? " · drag to turn, tap a coin" : " · tap a coin"}`}
           </p>
           {picked && (
-            <button type="button" onClick={() => setPicked(null)} style={{ position: "absolute", left: 12, right: 12, top: 12, textAlign: "left", font: "inherit", color: "var(--text)", background: "var(--card)", border: "1px solid var(--line)", borderRadius: 14, padding: "10px 12px", cursor: "pointer" }}>
+            <button type="button" onClick={() => setPicked(null)} style={{ position: "absolute", left: 12, right: 12, top: 12, textAlign: "left", font: "inherit", color: "var(--text)", background: "var(--card)", boxShadow: "var(--shadow)", border: "1px solid var(--line)", borderRadius: 14, padding: "10px 12px", cursor: "pointer" }}>
               <span style={{ display: "inline-block", width: 10, height: 10, borderRadius: 5, background: picked.color, marginRight: 8 }} />
               <b>{nm(picked.who)}</b>
               <span style={{ color: "var(--muted)" }}>
@@ -383,9 +378,19 @@ export default function JarPage() {
       )}
 
       {!JAR_LOCAL && (
-        <p className="proofline" style={{ margin: "0 0 18px" }}>
-          your part stays yours until they open it · contract <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{short(JAR_ADDRESS)}</a> · no admin key · <a href="/proof">live proof</a>
-        </p>
+        <div style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "16px 18px", margin: "0 0 20px", borderRadius: 18, border: "1px solid var(--line)", background: "var(--card)", boxShadow: "var(--shadow)" }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none", marginTop: 2 }}>
+            <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
+            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
+          </svg>
+          <div>
+            <p style={{ margin: 0, fontSize: 16.5, fontWeight: 600, color: "var(--text)" }}>Your money sits in a public contract, not with us.</p>
+            <p style={{ ...small, margin: "4px 0 0" }}>
+              Nobody, including us, can move it. Your part stays yours until they open it.{" "}
+              <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">Check it yourself</a> · <a href="/proof">live proof</a>
+            </p>
+          </div>
+        </div>
       )}
 
       {viewOnly !== false ? (
@@ -508,6 +513,11 @@ export default function JarPage() {
           {" "}and has no owner or admin key. <a href="/proof">How we prove it</a>.
         </p>
       )}
+      {isTest && (
+        <p style={{ ...small, fontSize: 13, marginTop: 12 }}>
+          Test jar: the builder made it to check the live path. It is not counted as real use.
+        </p>
+      )}
     </main>
   );
 }
@@ -556,11 +566,11 @@ function Stat({ big, small: s }: { big: string; small: string }) {
 
 const wrap: React.CSSProperties = { maxWidth: 720, margin: "0 auto", padding: "28px 24px 24px" };
 const backLink: React.CSSProperties = { color: "var(--muted)", fontSize: 14 };
-const lead: React.CSSProperties = { color: "var(--muted)", fontSize: 16, lineHeight: 1.6 };
-const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 20, padding: 22, background: "var(--card)", marginBottom: 20 };
+const lead: React.CSSProperties = { color: "var(--muted)", fontSize: 17, lineHeight: 1.55 };
+const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 20, padding: 22, background: "var(--card)", boxShadow: "var(--shadow)", marginBottom: 20 };
 const h2: React.CSSProperties = { fontSize: 24, margin: "0 0 12px", fontFamily: "var(--serif)", fontWeight: 500 };
 const btn: React.CSSProperties = { background: "var(--cream)", color: "var(--ink)", border: "none", borderRadius: 999, padding: "14px 24px", fontSize: 16, fontWeight: 600 };
 const pillBtn: React.CSSProperties = { background: "transparent", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "10px 16px", fontSize: 14 };
-const label: React.CSSProperties = { display: "block", color: "var(--muted)", fontSize: 13, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.5 };
+const label: React.CSSProperties = { display: "block", color: "var(--gold)", fontSize: 13, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 };
 const input: React.CSSProperties = { width: "100%", background: "var(--bg)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 20 };
-const small: React.CSSProperties = { color: "var(--muted)", fontSize: 14, lineHeight: 1.6 };
+const small: React.CSSProperties = { color: "var(--muted)", fontSize: 14.5, lineHeight: 1.55 };
