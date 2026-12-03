@@ -1288,5 +1288,10 @@
     "key": "Chip in for {name}",
     "where": "jar page, sticky button at the bottom on phones",
     "note": "button, short; {name} is the recipient's name"
+  },
+  {
+    "key": "12 hours",
+    "where": "home, create form, last day option",
+    "note": "pill button, short"
   }
 ]

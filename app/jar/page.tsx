@@ -182,10 +182,10 @@ export default function NewJar() {
 
               <label style={label}>{t("If nobody opens it, parts go back after")}</label>
               <div style={row}>
-                {[1, 7, 30, 90].map((d) => (
+                {[0.5, 1, 7, 30, 90].map((d) => (
                   <button key={d} onClick={() => setGraceDays(d)}
                     style={{ ...pill, borderColor: d === graceDays ? "var(--gold)" : "var(--line)" }}>
-                    {t(d === 1 ? "{count} day" : "{count} days", { count: d })}
+                    {d < 1 ? t("12 hours") : t(d === 1 ? "{count} day" : "{count} days", { count: d })}
                   </button>
                 ))}
               </div>
