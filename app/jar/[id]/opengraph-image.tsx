@@ -13,7 +13,7 @@ export const alt = "A Stock Jar on Base";
 
 export default async function Image({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  let title = "Stock Jar", forWho = "", inside = "", people = 0, opens = "", stock = "stock", state = 0;
+  let title = "Stock Jar", forWho = "", inside = "", people = 0, opens = "", lastDay = "", stock = "stock", state = 0;
   let bands: number[] = [];
   let coins = 0, ticker = "AAPL";
   try {
@@ -32,6 +32,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         inside = fmtUsd(usd(jar.total, meta.priceUSD));
         state = jar.state;
         opens = new Date(jar.unlockAt * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+        lastDay = new Date(jar.expiresAt * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" }) + " UTC";
       }
     }
   } catch {
@@ -53,7 +54,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
             <div style={{ display: "flex", flexDirection: "column" }}><b>{coins}</b><span style={{ fontSize: 24, color: "#7a6b55" }}>{coins === 1 ? "coin in the jar" : "coins in the jar"}</span></div>
             <div style={{ display: "flex", flexDirection: "column" }}><b>{status}</b><span style={{ fontSize: 24, color: "#7a6b55" }}>Base mainnet</span></div>
           </div>
-          <div style={{ fontSize: 28, color: "#a46f1c", marginTop: 40, display: "flex" }}>Chip in from $1 in ETH · stockgift-pi.vercel.app</div>
+          <div style={{ fontSize: 28, color: "#a46f1c", marginTop: 40, display: "flex" }}>{state === 0 && lastDay ? `Chip in from US$1, paid with ETH · last day ${lastDay}` : "Chip in from US$1, paid with ETH · stockgift-pi.vercel.app"}</div>
         </div>
       </div>
     ),

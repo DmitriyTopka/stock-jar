@@ -13,7 +13,10 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
     const [log, meta, names] = await Promise.all([jarLog(BigInt(id)), stockMeta(jar.token), basenames([jar.recipient])]);
     const who = names[jar.recipient.toLowerCase()] ?? "someone";
     const title = `${log.title ?? `Jar #${id}`} · Stock Jar`;
-    const description = `A jar of ${meta.label ?? "real"} stock for ${who}. ${log.owners.length} ${log.owners.length === 1 ? "person has" : "people have"} chipped in. Add yours from $1, paid in ETH on Base.`;
+    // Amounts are in US dollars, paid with ETH; say the last day up front so
+    // nobody has to open the page to learn when unopened money goes back.
+    const lastDay = new Date(jar.expiresAt * 1000).toLocaleString("en-US", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "UTC" });
+    const description = `A jar of ${meta.label ?? "real"} stock for ${who}. ${log.owners.length} ${log.owners.length === 1 ? "person has" : "people have"} chipped in. Add yours from 1 US dollar, paid with ETH on Base. Last day to open: ${lastDay} UTC. After it, everyone gets their own part back.`;
     return { title, description, openGraph: { title, description }, twitter: { card: "summary_large_image", title, description } };
   } catch {
     return { title: "Stock Jar", description: "Chip in on real stock, together." };
