@@ -1293,5 +1293,10 @@
     "key": "12 hours",
     "where": "home, create form, last day option",
     "note": "pill button, short"
+  },
+  {
+    "key": "A group gift in real {stock} stock. Friends chip in from $1, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.",
+    "where": "jar page, first screen under the heading",
+    "note": "one line that says what Stock Jar is"
   }
 ]

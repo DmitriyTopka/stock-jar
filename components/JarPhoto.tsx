@@ -122,8 +122,8 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick, returning 
           {!opened && <img src={jarSrc} alt="" aria-hidden draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", clipPath: CLIP, opacity: 0.32, pointerEvents: "none" }} />}
           <img src={jarSrc} alt="" aria-hidden draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", clipPath: TAG, pointerEvents: "none" }} />
           <div aria-hidden style={{ position: "absolute", left: px(735), top: py(585), width: px(150), transform: "rotate(-13.5deg)", transformOrigin: "left top", textAlign: "center", color: "#2a241b", pointerEvents: "none", containerType: "inline-size" }}>
-            <div style={{ fontFamily: "var(--font-fraunces), Georgia, serif", fontStyle: "italic", fontSize: "17cqw", lineHeight: 1.08, overflowWrap: "anywhere" }}>{t("For {name}", { name: tag.to.length > 14 ? tag.to.slice(0, 13) + "…" : tag.to })}</div>
-            <div style={{ fontFamily: "var(--font-geist-mono), monospace", fontSize: "11.5cqw", color: "#7a6a52", marginTop: "6cqw" }}>{tag.date}</div>
+            <div style={{ fontFamily: "var(--font-geist), sans-serif", fontStyle: "italic", fontSize: "17cqw", lineHeight: 1.08, overflowWrap: "anywhere" }}>{t("For {name}", { name: tag.to.length > 14 ? tag.to.slice(0, 13) + "…" : tag.to })}</div>
+            <div style={{ fontFamily: "var(--font-geist), sans-serif", fontSize: "11.5cqw", color: "#7a6a52", marginTop: "6cqw" }}>{tag.date}</div>
           </div>
 
           {/* the slot glows when the jar is waiting for its first coin or a coin is falling */}

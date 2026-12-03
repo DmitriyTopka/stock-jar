@@ -326,7 +326,7 @@ export default function JarPage() {
           )}
         </div>
         <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-          <p className="mono" style={{ fontSize: 12.5, letterSpacing: 1.4, color: "var(--gold)", margin: "0 0 10px", textTransform: "uppercase" }}>
+          <p style={{ fontSize: 13, fontWeight: 600, letterSpacing: 1, color: "var(--gold)", margin: "0 0 10px", textTransform: "uppercase" }}>
             {t("{stock} stock jar", { stock: stock.label })}{JAR_LOCAL ? ` · ${t("local test network")}` : ""}
           </p>
           <h1 className="serif" style={{ fontSize: "clamp(30px, 4.4vw, 42px)", lineHeight: 1.08, margin: "0 0 10px", wordBreak: "break-word" }}>
@@ -334,6 +334,12 @@ export default function JarPage() {
           </h1>
           {title && title.trim().toLowerCase() !== "jar" && <p style={{ ...lead, margin: "0 0 6px", color: "var(--text)" }}>&ldquo;{title}&rdquo;</p>}
           <p style={{ ...small, margin: 0 }}>{t("Started by {name}", { name: nm(jar.creator) })}</p>
+          <p style={{ fontSize: 17, lineHeight: 1.5, margin: "16px 0 0", color: "var(--text)" }}>
+            {t("A group gift in real {stock} stock. Friends chip in from $1, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.", { stock: stock.label, name: tagName, date: tagInfo.date })}
+          </p>
+          {state === "Collecting" && beforeUnlock && eligible && viewOnly === false && (
+            <a href="#act" style={{ ...btn, display: "inline-block", textDecoration: "none", marginTop: 16 }}>{t("Chip in")}</a>
+          )}
         </div>
       </div>
 
@@ -375,22 +381,6 @@ export default function JarPage() {
             <p style={{ ...small, margin: 0 }}>{t("A jar fills up when the link goes round the family chat.")}</p>
           </div>
           <button onClick={copy} className="btn-cream" style={{ border: "none" }}>{copied ? t("Link copied") : t("Copy link to invite")}</button>
-        </div>
-      )}
-
-      {!JAR_LOCAL && (
-        <div style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "16px 18px", margin: "0 0 20px", borderRadius: 18, border: "1px solid var(--line)", background: "var(--card)", boxShadow: "var(--shadow)" }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none", marginTop: 2 }}>
-            <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
-            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
-          </svg>
-          <div>
-            <p style={{ margin: 0, fontSize: 16.5, fontWeight: 600, color: "var(--text)" }}>{t("Your money sits in a public contract, not with us.")}</p>
-            <p style={{ ...small, margin: "4px 0 0" }}>
-              {t("Nobody, including us, can move it. Your part stays yours until they open it.")}{" "}
-              <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{t("Check it yourself")}</a> · <a href="/proof">{t("live proof")}</a>
-            </p>
-          </div>
         </div>
       )}
 
@@ -494,6 +484,22 @@ export default function JarPage() {
 
       {msg && <p style={{ marginTop: 12, color: msg.ok ? "var(--green)" : "#f87171", lineHeight: 1.5 }}>{t(msg.text)}</p>}
 
+      {!JAR_LOCAL && (
+        <div style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "16px 18px", margin: "0 0 20px", borderRadius: 18, border: "1px solid var(--line)", background: "var(--card)", boxShadow: "var(--shadow)" }}>
+          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none", marginTop: 2 }}>
+            <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
+            <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
+          </svg>
+          <div>
+            <p style={{ margin: 0, fontSize: 16.5, fontWeight: 600, color: "var(--text)" }}>{t("Your money sits in a public contract, not with us.")}</p>
+            <p style={{ ...small, margin: "4px 0 0" }}>
+              {t("Nobody, including us, can move it. Your part stays yours until they open it.")}{" "}
+              <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{t("Check it yourself")}</a> · <a href="/proof">{t("live proof")}</a>
+            </p>
+          </div>
+        </div>
+      )}
+
       <h2 style={{ ...h2, marginTop: 32 }}>{t("Who chipped in")}</h2>
       {entries.length === 0 && <p style={small}>{t("Nobody yet. Be the first.")}</p>}
       {entries.map((e, i) => {
@@ -585,7 +591,7 @@ const wrap: React.CSSProperties = { maxWidth: 720, margin: "0 auto", padding: "2
 const backLink: React.CSSProperties = { color: "var(--muted)", fontSize: 14 };
 const lead: React.CSSProperties = { color: "var(--muted)", fontSize: 17, lineHeight: 1.55 };
 const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 20, padding: 22, background: "var(--card)", boxShadow: "var(--shadow)", marginBottom: 20 };
-const h2: React.CSSProperties = { fontSize: 24, margin: "0 0 12px", fontFamily: "var(--serif)", fontWeight: 500 };
+const h2: React.CSSProperties = { fontSize: 24, margin: "0 0 12px", fontWeight: 600 };
 const btn: React.CSSProperties = { background: "var(--cream)", color: "var(--ink)", border: "none", borderRadius: 999, padding: "14px 24px", fontSize: 16, fontWeight: 600 };
 const pillBtn: React.CSSProperties = { background: "transparent", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "10px 16px", fontSize: 14 };
 const label: React.CSSProperties = { display: "block", color: "var(--gold)", fontSize: 13, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 };

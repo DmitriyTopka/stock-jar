@@ -296,5 +296,6 @@
   "View only from the United States. Coinbase Tokenized Stocks are not available to U.S. persons, so chipping in, opening and returning are switched off here. Everything on the jar and proof pages is still read live from Base mainnet.": "Solo lectura desde Estados Unidos. Las Coinbase Tokenized Stocks no están disponibles para personas de EE. UU., así que aquí no se puede aportar, abrir ni devolver. Todo lo que hay en las páginas de los botes y en la de «Pruebas» se sigue leyendo en vivo de la red principal de Base.",
   "Other amount, in dollars": "Otra cantidad, en dólares",
   "Chip in for {name}": "Pon tu parte para {name}",
-  "12 hours": "12 horas"
+  "12 hours": "12 horas",
+  "A group gift in real {stock} stock. Friends chip in from $1, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.": "Un regalo en grupo en acciones reales de {stock}. Los amigos ponen desde $1, pagado con ETH. {name} lo abre el {date}. Si no lo abre, cada uno recupera su parte."
 }

@@ -322,5 +322,6 @@
   "View only from the United States. Coinbase Tokenized Stocks are not available to U.S. persons, so chipping in, opening and returning are switched off here. Everything on the jar and proof pages is still read live from Base mainnet.": "Лише перегляд зі США. Токенізовані акції Coinbase недоступні для осіб зі США, тому скинутися, відкрити чи повернути тут не вийде. Усе на сторінках банок і доказів і далі зчитується наживо з основної мережі Base.",
   "Other amount, in dollars": "Інша сума в доларах",
   "Chip in for {name}": "Скинутися для {name}",
-  "12 hours": "12 годин"
+  "12 hours": "12 годин",
+  "A group gift in real {stock} stock. Friends chip in from $1, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.": "Груповий подарунок у справжніх акціях {stock}. Друзі скидаються від $1, оплата в ETH. {name} відкриє банку {date}. Якщо не відкриє, кожен отримає свою частку назад."
 }

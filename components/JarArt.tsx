@@ -88,8 +88,8 @@ export default function JarArt({ bands, state, size = 180, tag }: {
           <g transform="rotate(7 146 100)">
             <rect x={110} y={84} width={68} height={34} rx={4} fill="#efe4cf" />
             <circle cx={116} cy={90} r={2} fill="#14110d" />
-            <text x={145} y={99} textAnchor="middle" fontSize={8} fill="#2a241b" fontFamily="var(--font-fraunces), Georgia, serif">{tag.to.length > 15 ? tag.to.slice(0, 14) + "…" : tag.to}</text>
-            <text x={145} y={111} textAnchor="middle" fontSize={7} fill="#6b5f4b" fontFamily="var(--font-geist-mono), monospace">{tag.date}</text>
+            <text x={145} y={99} textAnchor="middle" fontSize={8} fill="#2a241b" fontFamily="var(--font-geist), sans-serif">{tag.to.length > 15 ? tag.to.slice(0, 14) + "…" : tag.to}</text>
+            <text x={145} y={111} textAnchor="middle" fontSize={7} fill="#6b5f4b" fontFamily="var(--font-geist), sans-serif">{tag.date}</text>
           </g>
         </g>
       )}

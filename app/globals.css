@@ -12,16 +12,15 @@
 html, body {
   margin: 0; padding: 0;
   background: var(--bg); color: var(--text);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+  font-family: var(--font-geist), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 button { font: inherit; cursor: pointer; }
 a { color: inherit; }
 
 /* Stock Jar theme. Scoped to the jar and proof pages so the older
-   Gift a Share pages keep their look. Warm dark, real contrast, three
-   faces: Fraunces for the few lines that should feel like a gift card,
-   Geist for the interface, Geist Mono for every number and address. */
+   Gift a Share pages keep their look. One typeface, Geist, for
+   headings, text and numbers (numbers use tabular figures). */
 .sj {
   /* Light and warm: a gift, not a trading terminal. The page colour is picked
      from the wall behind the generated jar so the photo does not look pasted.
@@ -41,9 +40,9 @@ a { color: inherit; }
   --shadow: 0 1px 0 #fff inset, 0 14px 36px rgba(74,48,20,.14);
   --blue: #0052ff;
   --green: #2f7d4f;
-  --serif: var(--font-fraunces), Georgia, serif;
+  --serif: var(--sans);
   --sans: var(--font-geist), -apple-system, "Segoe UI", sans-serif;
-  --mono: var(--font-geist-mono), ui-monospace, Menlo, monospace;
+  --mono: var(--sans);
   min-height: 100vh;
   background-color: var(--bg);
   color: var(--text);
@@ -59,7 +58,7 @@ a { color: inherit; }
 }
 .sj a { color: inherit; }
 .sj ::selection { background: var(--gold); color: var(--ink); }
-.sj .serif { font-family: var(--serif); font-weight: 600; letter-spacing: -0.02em; font-variation-settings: "SOFT" 50; }
+.sj .serif { font-family: var(--serif); font-weight: 600; letter-spacing: -0.02em; }
 .sj .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .sj .wrapx { max-width: 1120px; margin: 0 auto; padding-left: 24px; padding-right: 24px; }
 .sj .hero { display: grid; grid-template-columns: 5fr 6fr; gap: 56px; align-items: center; }
@@ -90,7 +89,7 @@ a { color: inherit; }
   .sj .jarside { padding: 24px 16px 18px !important; }
 }
 .sj code { overflow-wrap: anywhere; font-family: var(--mono); }
-.sj main h1 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.02em; font-variation-settings: "SOFT" 50; }
+.sj main h1 { font-family: var(--serif); font-weight: 600; letter-spacing: -0.02em; }
 .sj b, .sj strong { font-weight: 650; }
 .sj .btn-cream:hover { filter: brightness(1.08); }
 
@@ -140,6 +139,3 @@ a { color: inherit; }
 @keyframes jp-ret { 0% { translate: 0 30%; opacity: 0; } 25% { opacity: 1; } 75% { opacity: 1; } 100% { translate: 0 -40%; opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .jp-glow, .jp-shadow-anim, .jp-return,.jp-rays, .jp-sparks i, .jp-float, .jp-drop, .jp-rise, .jp-slot, .jp-burst { animation: none !important; } }
 
-/* Ukrainian and Russian: a serif that has Cyrillic, so a heading never mixes two fonts. */
-html:lang(uk) .sj, html:lang(ru) .sj { --serif: var(--font-cyr), Georgia, serif; }
-html:lang(uk) .sj .serif, html:lang(ru) .sj .serif, html:lang(uk) .sj main h1, html:lang(ru) .sj main h1 { font-variation-settings: normal; letter-spacing: -0.01em; }
