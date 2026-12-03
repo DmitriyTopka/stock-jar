@@ -111,7 +111,13 @@ export default function NewJar() {
         </div>
         <div className="jarside" style={jarCard}>
           <div style={{ width: "100%", maxWidth: 440 }}>
-            <JarPhoto coins={demo(3)} state="collecting" ticker="AAPL" tag={preview} />
+            <JarPhoto coins={demo(3)} state="collecting" ticker={ticker.replace(/c$/, "")} tag={preview} />
+          </div>
+          <div style={{ ...row, justifyContent: "center", marginTop: 10 }} role="group" aria-label={t("Which company")}>
+            {JAR_STOCKS.map((s) => (
+              <button key={s.ticker} onClick={() => setTicker(s.ticker)} aria-pressed={s.ticker === ticker}
+                style={{ ...pill, borderColor: s.ticker === ticker ? "var(--gold)" : "var(--line)" }}>{s.label}</button>
+            ))}
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", width: "100%", marginTop: 14, gap: 12, flexWrap: "wrap" }}>
             <span className="mono" style={{ fontSize: 12.5, color: "var(--muted)" }}>{t("EXAMPLE JAR")}</span>
@@ -144,6 +150,14 @@ export default function NewJar() {
           <h2 className="serif" style={h2}>{t("Start a jar")}</h2>
           {!JAR_ADDRESS && <p style={warn}>{t("The jar contract is not deployed on this network yet.")}</p>}
 
+          <label style={label}>{t("Which company")}</label>
+          <div style={row}>
+            {JAR_STOCKS.map((s) => (
+              <button key={s.ticker} onClick={() => setTicker(s.ticker)} aria-pressed={s.ticker === ticker}
+                style={{ ...pill, borderColor: s.ticker === ticker ? "var(--gold)" : "var(--line)" }}>{s.label}</button>
+            ))}
+          </div>
+
           {viewOnly !== false ? (
             viewOnly && (
               <div>
@@ -168,14 +182,6 @@ export default function NewJar() {
 
               <label style={label}>{t("Who receives it (their wallet on Base)")}</label>
               <input value={recipient} onChange={(e) => setRecipient(e.target.value.trim())} placeholder="0x…" style={input} />
-
-              <label style={label}>{t("Which company")}</label>
-              <div style={row}>
-                {JAR_STOCKS.map((s) => (
-                  <button key={s.ticker} onClick={() => setTicker(s.ticker)}
-                    style={{ ...pill, borderColor: s.ticker === ticker ? "var(--gold)" : "var(--line)" }}>{s.label}</button>
-                ))}
-              </div>
 
               <label style={label}>{t("Opens on")}</label>
               <input type="datetime-local" value={opensAt} onChange={(e) => setOpensAt(e.target.value)} style={input} />
