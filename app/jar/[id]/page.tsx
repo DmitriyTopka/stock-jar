@@ -70,7 +70,7 @@ export default function JarPage() {
   const [balance, setBalance] = useState(0n);
   const [amount, setAmount] = useState("0.01");
   const [note, setNote] = useState("");
-  const [usd, setUsd] = useState("2");
+  const [usd, setUsd] = useState("1");
   // Live price for the buy, shown before the wallet asks to sign: how much of
   // the stock the ETH should get, the floor after slippage, and the route.
   const [quote, setQuote] = useState<Quote | null>(null);
@@ -335,7 +335,7 @@ export default function JarPage() {
           {title && title.trim().toLowerCase() !== "jar" && <p style={{ ...lead, margin: "0 0 6px", color: "var(--text)" }}>&ldquo;{title}&rdquo;</p>}
           <p style={{ ...small, margin: 0 }}>{t("Started by {name}", { name: nm(jar.creator) })}</p>
           <p style={{ fontSize: 17, lineHeight: 1.5, margin: "16px 0 0", color: "var(--text)" }}>
-            {t("A group gift in real {stock} stock. Friends chip in from $1, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.", { stock: stock.label, name: tagName, date: tagInfo.date })}
+            {t("A group gift in real {stock} stock. Friends chip in from 10 cents, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.", { stock: stock.label, name: tagName, date: tagInfo.date })}
           </p>
           {state === "Collecting" && beforeUnlock && eligible && viewOnly === false && (
             <a href="#act" style={{ ...btn, display: "inline-block", textDecoration: "none", marginTop: 16 }}>{t("Chip in")}</a>
@@ -427,7 +427,7 @@ export default function JarPage() {
                 <>
                   <label style={label}>{t("How much, in dollars (paid in ETH)")}</label>
                   <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                    {["5", "10", "25"].map((v) => (
+                    {["0.25", "1", "5", "10"].map((v) => (
                       <button key={v} type="button" onClick={() => setUsd(v)}
                         style={{ ...pill, borderColor: usd === v ? "var(--text)" : "var(--line)", borderWidth: usd === v ? 2 : 1 }}>${v}</button>
                     ))}
@@ -542,7 +542,7 @@ function QuoteLine({ quote, err, usd, ticker }: { quote: Quote | null; err: stri
   const { t } = useT();
   const n = Number(usd);
   const box: React.CSSProperties = { ...small, margin: "10px 0 0", padding: "10px 12px", border: "1px solid var(--line)", borderRadius: 12 };
-  if (!(n >= 1 && n <= 25000)) return <p style={box}>{t("Enter between $1 and $25,000.")}</p>;
+  if (!(n >= 0.1 && n <= 25000)) return <p style={box}>{t("Enter between $0.10 and $25,000.")}</p>;
   if (err) return <p style={{ ...box, color: "var(--gold)" }}>{t("No price right now: {reason}", { reason: t(err) })}</p>;
   if (!quote || quote.usd !== usd || !quote.toAmount) return <p style={box}>{t("Getting a live price…")}</p>;
   const eth = Number(formatUnits(BigInt(quote.fromAmountWei), 18));

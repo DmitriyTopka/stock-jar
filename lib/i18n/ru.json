@@ -242,7 +242,7 @@
   "open source and verified on Basescan": "открыт и проверен на Basescan",
   "How we prove it": "Как мы это доказываем",
   "Test jar: the builder made it to check the live path. It is not counted as real use.": "Тестовая банка: автор создал её, чтобы проверить всё вживую. В статистику реального использования она не входит.",
-  "Enter between $1 and $25,000.": "Введи сумму от $1 до $25 000.",
+  "Enter between $0.10 and $25,000.": "Введи сумму от $0,10 до $25 000.",
   "No price right now: {reason}": "Цены сейчас нет: {reason}",
   "Getting a live price…": "Узнаём текущую цену…",
   "(about {money})": "(примерно {money})",
@@ -323,5 +323,5 @@
   "Other amount, in dollars": "Другая сумма в долларах",
   "Chip in for {name}": "Скинуться для {name}",
   "12 hours": "12 часов",
-  "A group gift in real {stock} stock. Friends chip in from $1, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.": "Групповой подарок в настоящих акциях {stock}. Друзья скидываются от $1, оплата в ETH. {name} откроет банку {date}. Если не откроет, каждый получит свою долю назад."
+  "A group gift in real {stock} stock. Friends chip in from 10 cents, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.": "Групповой подарок в настоящих акциях {stock}. Друзья скидываются от 10 центов, оплата в ETH. {name} откроет банку {date}. Если не откроет, каждый получит свою долю назад."
 }

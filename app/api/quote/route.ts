@@ -17,8 +17,8 @@ export async function GET(req: Request) {
   // Ceiling is the largest size actually measured against the live pools on
   // 03.09.2026: $20k in AAPLc still routed with a 0.31% spread. We do not allow
   // more than we have tested.
-  if (!(usd >= 1 && usd <= 25000)) {
-    return NextResponse.json({ error: "amount must be between $1 and $25,000" }, { status: 400 });
+  if (!(usd >= 0.1 && usd <= 25000)) {
+    return NextResponse.json({ error: "amount must be between $0.10 and $25,000" }, { status: 400 });
   }
   if (!/^0x[0-9a-fA-F]{40}$/.test(from)) return NextResponse.json({ error: "bad address" }, { status: 400 });
 

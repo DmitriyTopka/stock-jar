@@ -220,7 +220,7 @@
   "open source and verified on Basescan": "de código abierto y está verificado en Basescan",
   "How we prove it": "Cómo lo demostramos",
   "Test jar: the builder made it to check the live path. It is not counted as real use.": "Bote de prueba: lo hizo el creador para comprobar el flujo en vivo. No cuenta como uso real.",
-  "Enter between $1 and $25,000.": "Introduce entre $1 y $25 000.",
+  "Enter between $0.10 and $25,000.": "Introduce entre $0,10 y $25 000.",
   "No price right now: {reason}": "Sin precio ahora mismo: {reason}",
   "Getting a live price…": "Obteniendo el precio en vivo…",
   "(about {money})": "(unos {money})",
@@ -297,5 +297,5 @@
   "Other amount, in dollars": "Otra cantidad, en dólares",
   "Chip in for {name}": "Pon tu parte para {name}",
   "12 hours": "12 horas",
-  "A group gift in real {stock} stock. Friends chip in from $1, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.": "Un regalo en grupo en acciones reales de {stock}. Los amigos ponen desde $1, pagado con ETH. {name} lo abre el {date}. Si no lo abre, cada uno recupera su parte."
+  "A group gift in real {stock} stock. Friends chip in from 10 cents, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.": "Un regalo en grupo en acciones reales de {stock}. Los amigos ponen desde 10 centavos, pagado con ETH. {name} lo abre el {date}. Si no lo abre, cada uno recupera su parte."
 }
