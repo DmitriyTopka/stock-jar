@@ -103,7 +103,7 @@ export default function NewJar() {
               address: <a href={`https://basescan.org/address/${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{short}</a>,
               proof: <a href="/proof">{t("live proof")}</a>,
             })}
-            {stats && stats.realJars > 0 ? " · " + t("{jars}, {people} so far", {
+            {stats && stats.realJars > 0 && stats.realPeople > 0 ? " · " + t("{jars}, {people} so far", {
               jars: t(stats.realJars === 1 ? "{count} jar" : "{count} jars", { count: stats.realJars }),
               people: t(stats.realPeople === 1 ? "{count} person" : "{count} people", { count: stats.realPeople }),
             }) : ""}
