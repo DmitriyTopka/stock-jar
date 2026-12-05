@@ -80,7 +80,7 @@ export default function NewJar() {
 
   const short = JAR_ADDRESS ? `${JAR_ADDRESS.slice(0, 6)}…${JAR_ADDRESS.slice(-4)}` : "";
   const preview = {
-    to: title.trim() || t("Masha, 10"),
+    to: title.trim() || "Masha, 10",
     date: new Date(opensAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
   };
 

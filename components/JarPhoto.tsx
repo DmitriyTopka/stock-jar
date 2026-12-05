@@ -16,6 +16,10 @@ type State = "collecting" | "opened" | "refunding";
 
 import { W, H, CLIP, TAG, SLOT, heap, px, py } from "@/lib/jarLayout";
 
+// Paper tag in the 1100x1366 photos: body centre below the hole, long axis tilted
+// ~14.5deg (bottom to the right). Text reads top-to-bottom along that axis, always in English.
+const TAG_TEXT = { cx: 820, cy: 712, cyOpened: 802, len: 315, angle: 75.5 };
+
 // The opened jar is also cut out of its background.
 const cutOpened = true;
 
@@ -121,9 +125,11 @@ export default function JarPhoto({ coins, state, ticker, tag, onPick, returning 
           {/* the front of the glass again, faintly, so its reflections sit over the coins */}
           {!opened && <img src={jarSrc} alt="" aria-hidden draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", clipPath: CLIP, opacity: 0.32, pointerEvents: "none" }} />}
           <img src={jarSrc} alt="" aria-hidden draggable={false} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", clipPath: TAG, pointerEvents: "none" }} />
-          <div aria-hidden style={{ position: "absolute", left: px(735), top: py(585), width: px(150), transform: "rotate(-13.5deg)", transformOrigin: "left top", textAlign: "center", color: "#2a241b", pointerEvents: "none", containerType: "inline-size" }}>
-            <div style={{ fontFamily: "var(--font-geist), sans-serif", fontStyle: "italic", fontSize: "17cqw", lineHeight: 1.08, overflowWrap: "anywhere" }}>{t("For {name}", { name: tag.to.length > 14 ? tag.to.slice(0, 13) + "…" : tag.to })}</div>
-            <div style={{ fontFamily: "var(--font-geist), sans-serif", fontSize: "11.5cqw", color: "#7a6a52", marginTop: "6cqw" }}>{tag.date}</div>
+          {/* Text written along the tag's long side, centred on the paper below the hole.
+              The tag hangs ~90px lower in the opened-jar photo, so the centre moves with it. */}
+          <div aria-hidden style={{ position: "absolute", left: px(TAG_TEXT.cx), top: py(opened ? TAG_TEXT.cyOpened : TAG_TEXT.cy), width: px(TAG_TEXT.len), transform: `translate(-50%, -50%) rotate(${TAG_TEXT.angle}deg)`, transformOrigin: "center", textAlign: "center", color: "#2a241b", pointerEvents: "none", containerType: "inline-size" }}>
+            <div style={{ fontFamily: "var(--font-geist), sans-serif", fontStyle: "italic", fontSize: "11.5cqw", lineHeight: 1.1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{"For " + (tag.to.length > 18 ? tag.to.slice(0, 17) + "…" : tag.to)}</div>
+            <div style={{ fontFamily: "var(--font-geist), sans-serif", fontSize: "8cqw", color: "#7a6a52", marginTop: "3cqw", whiteSpace: "nowrap" }}>{tag.date}</div>
           </div>
 
           {/* the slot glows when the jar is waiting for its first coin or a coin is falling */}
