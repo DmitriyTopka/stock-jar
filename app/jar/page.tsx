@@ -80,7 +80,7 @@ export default function NewJar() {
 
   const short = JAR_ADDRESS ? `${JAR_ADDRESS.slice(0, 6)}…${JAR_ADDRESS.slice(-4)}` : "";
   const preview = {
-    to: title.trim() || t("Masha turns 10"),
+    to: title.trim() || t("Masha, 10"),
     date: new Date(opensAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" }),
   };
 
@@ -89,17 +89,17 @@ export default function NewJar() {
       <section className="wrapx hero" style={{ paddingTop: 48, paddingBottom: 24 }}>
         <div>
           <p style={eyebrow}>{t("Group gifts on Base")}</p>
-          <h1 className="serif" style={h1}>{t("Chip in on real stock, together.")}</h1>
+          <h1 className="serif" style={h1}>{t("A group gift of real stock.")}</h1>
           <p style={lead}>
             {t("Friends each put a few dollars of Apple, Nvidia, Alphabet or Meta stock into one jar for someone they love. It opens on the day you pick. If it never reaches them, everyone takes their own part back.")}
           </p>
           <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
             <a href="#start" className="btn-cream">{t("Start a jar")}</a>
-            <a href="#how" className="btn-ghost">{t("See how it ends")}</a>
+            <a href="#how" className="btn-ghost">{t("How it works")}</a>
           </div>
-          <p style={{ margin: "22px 0 6px", fontSize: 15.5 }}>{t("Your part stays yours until they open it.")}</p>
+          <p style={{ margin: "22px 0 6px", fontSize: 15 }}>{t("Your part stays yours until they open it.")}</p>
           <p className="proofline" style={{ margin: 0 }}>
-            {rich(t("contract {address} · verified · no admin key · {proof}"), {
+            {rich(t("open source contract {address} · nobody can take the money out · {proof}"), {
               address: <a href={`https://basescan.org/address/${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{short}</a>,
               proof: <a href="/proof">{t("live proof")}</a>,
             })}
@@ -120,16 +120,16 @@ export default function NewJar() {
             ))}
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", width: "100%", marginTop: 14, gap: 12, flexWrap: "wrap" }}>
-            <span className="mono" style={{ fontSize: 12.5, color: "var(--muted)" }}>{t("EXAMPLE JAR")}</span>
-            <span style={{ fontSize: 13, color: "var(--muted)" }}>{t("One coin for every friend who chips in. The tag fills in as you start yours.")}</span>
+            <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: 1.4, color: "var(--gold)" }}>{t("EXAMPLE JAR")}</span>
+            <span style={{ fontSize: 13, color: "var(--muted)" }}>{t("Each coin is one friend's part.")}</span>
           </div>
         </div>
       </section>
 
       <div style={{ background: "var(--dark)", marginTop: 64, padding: "64px 0 72px" }}>
       <section id="how" className="wrapx">
-        <h2 className="serif" style={{ ...h2, color: "#f6ecda" }}>{t("One jar, three ways it can end")}</h2>
-        <p style={{ ...lead, maxWidth: "60ch", color: "#d9c8aa" }}>{t("Nobody holds the money in between. The jar does, and it only ever lets the stock go one of two ways.")}</p>
+        <h2 className="serif" style={{ ...h2, color: "#f6ecda" }}>{t("How a jar works")}</h2>
+        <p style={{ ...lead, maxWidth: "60ch", color: "#d9c8aa" }}>{t("Friends chip in. The jar holds the money, not us, and it can only end one of two ways.")}</p>
         <div className="states">
           {STATES.map((st) => (
             <div key={st.title} style={stateCard}>
@@ -138,7 +138,7 @@ export default function NewJar() {
               </div>
               <p className="mono" style={{ fontSize: 12, color: "var(--gold)", margin: "16px 0 6px", letterSpacing: 1 }}>{st.num} · {t(st.step)}</p>
               <h3 style={{ fontSize: 18, margin: "0 0 8px" }}>{t(st.title)}</h3>
-              <p style={{ ...small, margin: 0, fontSize: 14.5 }}>{t(st.text)}</p>
+              <p style={{ ...small, margin: 0, fontSize: 15 }}>{t(st.text)}</p>
             </div>
           ))}
         </div>
@@ -178,7 +178,7 @@ export default function NewJar() {
           ) : created === null ? (
             <>
               <label style={label}>{t("What is it for")}</label>
-              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Masha turns 10")} style={input} maxLength={80} />
+              <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("Masha, 10")} style={input} maxLength={80} />
 
               <label style={label}>{t("Who receives it (their wallet on Base)")}</label>
               <input value={recipient} onChange={(e) => setRecipient(e.target.value.trim())} placeholder="0x…" style={input} />
@@ -235,7 +235,7 @@ export default function NewJar() {
       <section className="wrapx split" style={{ paddingTop: 80 }}>
         <div>
           <h2 className="serif" style={h2}>{t("Who holds the money")}</h2>
-          <p className="serif" style={{ fontSize: 26, margin: "0 0 14px", color: "var(--gold)" }}>{t("The contract does. Not me.")}</p>
+          <p className="serif" style={{ fontSize: 22, margin: "0 0 14px", color: "var(--text)" }}>{t("The jar holds it. Not us.")}</p>
           <p style={{ ...lead, marginBottom: 0 }}>
             {t("Every part sits in one public contract on Base and still counts as yours until the jar is opened. It has no owner and no admin key, so the person who built Stock Jar can't touch it either. Anyone can read the code and every jar on Basescan.")}
           </p>
@@ -257,8 +257,8 @@ export default function NewJar() {
         <h2 className="serif" style={h2}>{t("Questions people ask")}</h2>
         {FAQ.map(([q, a]) => (
           <details key={q} style={faq}>
-            <summary style={{ cursor: "pointer", fontWeight: 500, fontSize: 16 }}>{t(q)}</summary>
-            <p style={{ ...small, margin: "10px 0 0", fontSize: 14.5 }}>{t(a)}</p>
+            <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 16 }}>{t(q)}</summary>
+            <p style={{ ...small, margin: "10px 0 0", fontSize: 15 }}>{t(a)}</p>
           </details>
         ))}
         </div>
@@ -288,7 +288,7 @@ const pill: React.CSSProperties = { background: "transparent", color: "var(--tex
 const row: React.CSSProperties = { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 24 };
 const label: React.CSSProperties = { display: "block", color: "var(--gold)", fontSize: 13, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 };
 const input: React.CSSProperties = { width: "100%", background: "var(--card)", boxShadow: "var(--shadow)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 24 };
-const small: React.CSSProperties = { color: "var(--muted)", fontSize: 14.5, marginTop: 12, lineHeight: 1.55 };
+const small: React.CSSProperties = { color: "var(--muted)", fontSize: 15, marginTop: 12, lineHeight: 1.55 };
 const code: React.CSSProperties = { display: "block", wordBreak: "break-all", fontSize: 13, background: "var(--card)", boxShadow: "var(--shadow)", padding: 12, borderRadius: 10 };
 // English keys, translated with t() where they are shown.
 const FAQ: [string, string][] = [
@@ -309,4 +309,4 @@ const FAQ: [string, string][] = [
 ];
 
 const faq: React.CSSProperties = { borderBottom: "1px solid var(--line)", padding: "18px 2px" };
-const errStyle: React.CSSProperties = { marginTop: 20, color: "#f87171", fontSize: 15, lineHeight: 1.5 };
+const errStyle: React.CSSProperties = { marginTop: 20, color: "#a3261b", fontSize: 15, lineHeight: 1.5 };

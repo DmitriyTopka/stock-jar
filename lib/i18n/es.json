@@ -20,13 +20,11 @@
   "The recipient needs a wallet address on Base (0x…).": "El destinatario necesita una dirección de billetera en Base (0x…).",
   "Checking the recipient can receive this stock…": "Comprobando el destinatario…",
   "Creating the jar…": "Creando el bote…",
-  "Masha turns 10": "Lucía cumple 10",
+  "Masha, 10": "Lucía, 10 años",
   "Group gifts on Base": "Regalos en grupo en Base",
-  "Chip in on real stock, together.": "Acciones de verdad, entre todos.",
   "Friends each put a few dollars of Apple, Nvidia, Alphabet or Meta stock into one jar for someone they love. It opens on the day you pick. If it never reaches them, everyone takes their own part back.": "Cada amigo pone unos dólares en acciones de Apple, Nvidia, Alphabet o Meta en un mismo bote para alguien a quien quiere. Se abre el día que elijas. Si nunca llega a esa persona, cada uno recupera su parte.",
   "See how it ends": "Ver cómo termina",
   "Your part stays yours until they open it.": "Tu parte sigue siendo tuya hasta que lo abran.",
-  "contract {address} · verified · no admin key · {proof}": "contrato {address} · verificado · sin clave de administrador · {proof}",
   "live proof": "prueba en vivo",
   "{jars}, {people} so far": "{jars} y {people} hasta ahora",
   "{count} jar": {
@@ -46,9 +44,6 @@
     "other": "{count} personas"
   },
   "EXAMPLE JAR": "BOTE DE EJEMPLO",
-  "One coin for every friend who chips in. The tag fills in as you start yours.": "Una moneda por cada amigo que pone su parte. La etiqueta se rellena mientras creas el tuyo.",
-  "One jar, three ways it can end": "Un bote, tres finales posibles",
-  "Nobody holds the money in between. The jar does, and it only ever lets the stock go one of two ways.": "Nadie guarda el dinero mientras tanto. Lo guarda el bote, y las acciones solo pueden salir por uno de estos dos caminos.",
   "The jar contract is not deployed on this network yet.": "El contrato del bote todavía no está desplegado en esta red.",
   "See every jar and the live checks": "Ver todos los botes y comprobaciones",
   "Connect wallet to start a jar": "Conectar billetera para crear un bote",
@@ -81,7 +76,6 @@
   "New to wallets? {link}, add a few dollars of ETH on Base, then open this page from inside it.": "¿Primera vez con billeteras? {link}, añade unos dólares en ETH en Base y luego abre esta página desde ella.",
   "Get Coinbase Wallet": "Descarga Coinbase Wallet",
   "Who holds the money": "Quién guarda el dinero",
-  "The contract does. Not me.": "El contrato. Yo no.",
   "Every part sits in one public contract on Base and still counts as yours until the jar is opened. It has no owner and no admin key, so the person who built Stock Jar can't touch it either. Anyone can read the code and every jar on Basescan.": "Cada parte está en un único contrato público en Base y sigue contando como tuya hasta que se abre el bote. No tiene propietario ni clave de administrador, así que quien creó Stock Jar tampoco puede tocar el dinero. Cualquiera puede leer el código y ver cada bote en Basescan.",
   "contract": "contrato",
   "source": "código fuente",
@@ -297,5 +291,14 @@
   "Other amount, in dollars": "Otra cantidad, en dólares",
   "Chip in for {name}": "Pon tu parte para {name}",
   "12 hours": "12 horas",
-  "A group gift in real {stock} stock. Friends chip in from 10 cents, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.": "Un regalo en grupo en acciones reales de {stock}. Los amigos ponen desde 10 centavos, pagado con ETH. {name} lo abre el {date}. Si no lo abre, cada uno recupera su parte."
+  "A group gift in real {stock} stock. Friends chip in from 10 cents, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.": "Un regalo en grupo en acciones reales de {stock}. Los amigos ponen desde 10 centavos, pagado con ETH. {name} lo abre el {date}. Si no lo abre, cada uno recupera su parte.",
+  "A group gift of real stock.": "Un regalo en grupo de acciones reales.",
+  "open source contract {address} · nobody can take the money out · {proof}": "contrato abierto {address} · nadie puede sacar el dinero · {proof}",
+  "Each coin is one friend's part.": "Cada moneda es la parte de un amigo.",
+  "How a jar works": "Cómo funciona un bote",
+  "Friends chip in. The jar holds the money, not us, and it can only end one of two ways.": "Los amigos aportan. El dinero lo guarda el bote, no nosotros, y solo puede terminar de dos maneras.",
+  "The jar holds it. Not us.": "Lo guarda el bote. No nosotros.",
+  "Chip in with Coinbase Wallet": "Aportar con Coinbase Wallet",
+  "Empty": "Vacío",
+  "waiting for the first coin": "espera la primera moneda"
 }

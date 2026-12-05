@@ -20,13 +20,11 @@
   "The recipient needs a wallet address on Base (0x…).": "Нужен адрес кошелька получателя на Base (0x…).",
   "Checking the recipient can receive this stock…": "Проверяем получателя…",
   "Creating the jar…": "Создаём банку…",
-  "Masha turns 10": "Маше 10 лет",
+  "Masha, 10": "Маши, 10 лет",
   "Group gifts on Base": "Подарки вскладчину на Base",
-  "Chip in on real stock, together.": "Вместе скинуться на настоящие акции.",
   "Friends each put a few dollars of Apple, Nvidia, Alphabet or Meta stock into one jar for someone they love. It opens on the day you pick. If it never reaches them, everyone takes their own part back.": "Друзья кладут в одну банку по несколько долларов в акциях Apple, Nvidia, Alphabet или Meta для близкого человека. Банка откроется в день, который ты выберешь. Если подарок так и не дойдёт, каждый заберёт свою долю назад.",
   "See how it ends": "Чем всё закончится",
   "Your part stays yours until they open it.": "Твоя доля остаётся твоей, пока банку не откроют.",
-  "contract {address} · verified · no admin key · {proof}": "контракт {address} · проверен · без ключа администратора · {proof}",
   "live proof": "проверка вживую",
   "{jars}, {people} so far": "уже {jars} и {people}",
   "{count} jar": {
@@ -54,9 +52,6 @@
     "other": "{count} человека"
   },
   "EXAMPLE JAR": "ПРИМЕР БАНКИ",
-  "One coin for every friend who chips in. The tag fills in as you start yours.": "Одна монета за каждого друга, который скинулся. Бирка заполняется, пока ты создаёшь свою банку.",
-  "One jar, three ways it can end": "Одна банка, три возможных финала",
-  "Nobody holds the money in between. The jar does, and it only ever lets the stock go one of two ways.": "Пока идёт сбор, деньги ни у кого на руках. Их держит сама банка, и отпустить акции она может только одним из двух путей.",
   "The jar contract is not deployed on this network yet.": "В этой сети контракт банки ещё не развёрнут.",
   "See every jar and the live checks": "Все банки и проверки вживую",
   "Connect wallet to start a jar": "Подключить кошелёк и создать банку",
@@ -93,7 +88,6 @@
   "New to wallets? {link}, add a few dollars of ETH on Base, then open this page from inside it.": "Ещё нет кошелька? {link}, положи туда несколько долларов в ETH на Base и открой эту страницу прямо из него.",
   "Get Coinbase Wallet": "Установи Coinbase Wallet",
   "Who holds the money": "У кого деньги",
-  "The contract does. Not me.": "У контракта. Не у меня.",
   "Every part sits in one public contract on Base and still counts as yours until the jar is opened. It has no owner and no admin key, so the person who built Stock Jar can't touch it either. Anyone can read the code and every jar on Basescan.": "Каждая доля лежит в одном публичном контракте на Base и считается твоей, пока банку не откроют. У контракта нет владельца и ключа администратора, так что даже автор Stock Jar не может ничего оттуда взять. Код и любую банку кто угодно может посмотреть на Basescan.",
   "contract": "контракт",
   "source": "код",
@@ -323,5 +317,14 @@
   "Other amount, in dollars": "Другая сумма в долларах",
   "Chip in for {name}": "Скинуться для {name}",
   "12 hours": "12 часов",
-  "A group gift in real {stock} stock. Friends chip in from 10 cents, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.": "Групповой подарок в настоящих акциях {stock}. Друзья скидываются от 10 центов, оплата в ETH. {name} откроет банку {date}. Если не откроет, каждый получит свою долю назад."
+  "A group gift in real {stock} stock. Friends chip in from 10 cents, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.": "Групповой подарок в настоящих акциях {stock}. Друзья скидываются от 10 центов, оплата в ETH. {name} откроет банку {date}. Если не откроет, каждый получит свою долю назад.",
+  "A group gift of real stock.": "Групповой подарок в настоящих акциях.",
+  "open source contract {address} · nobody can take the money out · {proof}": "открытый контракт {address} · забрать деньги никто не может · {proof}",
+  "Each coin is one friend's part.": "Каждая монета это доля одного друга.",
+  "How a jar works": "Как работает банка",
+  "Friends chip in. The jar holds the money, not us, and it can only end one of two ways.": "Друзья скидываются. Деньги держит сама банка, не мы, и закончиться всё может только одним из двух путей.",
+  "The jar holds it. Not us.": "У самой банки. Не у нас.",
+  "Chip in with Coinbase Wallet": "Скинуться через Coinbase Wallet",
+  "Empty": "Пусто",
+  "waiting for the first coin": "ждёт первую монету"
 }

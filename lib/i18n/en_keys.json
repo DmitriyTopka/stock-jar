@@ -105,7 +105,7 @@
     "note": "progress status, shown inside the button while the wallet works; keep short"
   },
   {
-    "key": "Masha turns 10",
+    "key": "Masha, 10",
     "where": "home /jar",
     "note": "input placeholder; example name, may be swapped for a local name"
   },
@@ -115,7 +115,7 @@
     "note": ""
   },
   {
-    "key": "Chip in on real stock, together.",
+    "key": "A group gift of real stock.",
     "where": "home /jar",
     "note": "heading"
   },
@@ -135,7 +135,7 @@
     "note": ""
   },
   {
-    "key": "contract {address} · verified · no admin key · {proof}",
+    "key": "open source contract {address} · nobody can take the money out · {proof}",
     "where": "home /jar",
     "note": "keep {address}, {proof} as is"
   },
@@ -175,17 +175,17 @@
     "note": ""
   },
   {
-    "key": "One coin for every friend who chips in. The tag fills in as you start yours.",
+    "key": "Each coin is one friend's part.",
     "where": "home /jar",
     "note": ""
   },
   {
-    "key": "One jar, three ways it can end",
+    "key": "How a jar works",
     "where": "home /jar",
     "note": "heading"
   },
   {
-    "key": "Nobody holds the money in between. The jar does, and it only ever lets the stock go one of two ways.",
+    "key": "Friends chip in. The jar holds the money, not us, and it can only end one of two ways.",
     "where": "home /jar",
     "note": ""
   },
@@ -320,7 +320,7 @@
     "note": "heading"
   },
   {
-    "key": "The contract does. Not me.",
+    "key": "The jar holds it. Not us.",
     "where": "home /jar",
     "note": ""
   },
@@ -1298,5 +1298,20 @@
     "key": "A group gift in real {stock} stock. Friends chip in from 10 cents, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.",
     "where": "jar page, first screen under the heading",
     "note": "one line that says what Stock Jar is"
+  },
+  {
+    "key": "Chip in with Coinbase Wallet",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Empty",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "waiting for the first coin",
+    "where": "jar page /jar/[id]",
+    "note": ""
   }
 ]
