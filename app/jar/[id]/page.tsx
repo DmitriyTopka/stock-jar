@@ -45,6 +45,8 @@ const when = (t: bigint) =>
 const money = (v: number) =>
   v < 0.995 ? `$${v.toFixed(2)}` : `$${v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const BASESCAN = "https://basescan.org/address/";
+const day = (t: bigint) => new Date(Number(t) * 1000).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+const hour = (t: bigint) => new Date(Number(t) * 1000).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" }) + " UTC";
 
 export default function JarPage() {
   const { t } = useT();
@@ -295,9 +297,9 @@ export default function JarPage() {
   const copy = () => { navigator.clipboard?.writeText(link); setCopied(true); setTimeout(() => setCopied(false), 1500); };
 
   return (
-    <main style={wrap}>
-
-      <div style={{ display: "flex", gap: 28, alignItems: "center", margin: "20px 0 24px", flexWrap: "wrap" }}>
+    <main style={wideWrap}>
+      <div className="sj-jargrid">
+      <div className="sj-stage">
         <div className="jarstage" style={{ flex: "1 1 320px", maxWidth: 420, minWidth: 0, position: "relative" }}>
           {!USE_3D ? (
             <JarPhoto ready={entriesReady} coins={coins} state={artState} ticker={stock.ticker.replace(/c$/, "")} tag={tagInfo} onPick={setPicked} />
@@ -309,8 +311,8 @@ export default function JarPage() {
             </div>
           )}
           <p className="mono" style={{ position: "absolute", left: 0, right: 0, bottom: 10, margin: 0, textAlign: "center", fontSize: 13, color: "var(--muted)", letterSpacing: 0.4, pointerEvents: "none" }}>
-            {coins.length === 0 && state === "Collecting"
-              ? t("Be the first to chip in · opens {date}", { date: tagInfo.date })
+            {coins.length === 0
+              ? ""
               : `${t(coins.length === 1 ? "{count} coin = {count} contribution" : "{count} coins = {count} contributions", { count: coins.length })} · ${USE_3D && gl ? t("drag to turn, tap a coin") : t("tap a coin")}`}
           </p>
           {picked && (
@@ -325,57 +327,50 @@ export default function JarPage() {
             </button>
           )}
         </div>
+        {coins.length === 0 && state === "Collecting" && <p style={{ ...small, textAlign: "center", margin: "6px 0 0" }}>{t("Empty so far. Be the first coin in the jar.")}</p>}
+      </div>
+      <div style={{ minWidth: 0 }}>
         <div style={{ flex: "1 1 260px", minWidth: 0 }}>
-          <p style={{ fontSize: 13, fontWeight: 600, letterSpacing: 1, color: "var(--gold)", margin: "0 0 10px", textTransform: "uppercase" }}>
+          <p style={{ fontSize: 15, fontWeight: 600, color: "var(--gold)", margin: "0 0 10px" }}>
             {t("{stock} stock jar", { stock: stock.label })}{JAR_LOCAL ? ` · ${t("local test network")}` : ""}
           </p>
-          <h1 className="serif" style={{ fontSize: "clamp(30px, 4.4vw, 42px)", lineHeight: 1.08, margin: "0 0 10px", overflowWrap: "anywhere" }}>
+          <h1 className="serif" style={{ fontSize: "clamp(34px, 4.6vw, 48px)", lineHeight: 1.08, letterSpacing: "-0.02em", margin: "0 0 10px", overflowWrap: "anywhere" }}>
             {t("For {name}", { name: tagName })}
           </h1>
-          {tagName !== nm(jar.recipient) && <p style={{ ...small, margin: "0 0 6px", overflowWrap: "anywhere" }}>{nm(jar.recipient)}</p>}
-          {title && title.trim().toLowerCase() !== "jar" && <p style={{ ...lead, margin: "0 0 6px", color: "var(--text)", overflowWrap: "anywhere" }}>&ldquo;{title}&rdquo;</p>}
-          <p style={{ ...small, margin: 0 }}>{t("Started by {name}", { name: nm(jar.creator) })}</p>
-          <p style={{ fontSize: 17, lineHeight: 1.5, margin: "16px 0 0", color: "var(--text)" }}>
-            {t("A group gift in real {stock} stock. Friends chip in from 10 cents, paid with ETH. {name} opens it on {date}. If they don't, everyone gets their own part back.", { stock: stock.label, name: tagName, date: tagInfo.date })}
+          <p style={{ ...small, margin: 0, overflowWrap: "anywhere" }}>
+            {tagName !== nm(jar.recipient) ? `${nm(jar.recipient)} · ` : ""}{t("Started by {name}", { name: nm(jar.creator) })}
           </p>
-          {state === "Collecting" && beforeUnlock && eligible && viewOnly === false && (
-            <a href="#act" style={{ ...btn, display: "inline-block", textDecoration: "none", marginTop: 16 }}>{t("Chip in")}</a>
-          )}
+          {title && title.trim().toLowerCase() !== "jar" && <p style={{ fontSize: 17, fontStyle: "italic", margin: "18px 0 0", paddingLeft: 14, borderLeft: "3px solid var(--line)", overflowWrap: "anywhere" }}>{title}</p>}
+          <p style={{ ...small, fontSize: 17, margin: "18px 0 0", maxWidth: "52ch" }}>
+            {t("A group gift in real {stock} stock. Chip in from 10 cents. {name} opens it on {date}, or everyone gets their own part back.", { stock: stock.label, name: tagName, date: tagInfo.date })}
+          </p>
         </div>
-      </div>
 
-      <div style={card}>
-        <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-          {owners.size === 0 && state === "Collecting" ? <Stat big={t("Empty")} small={t("waiting for the first coin")} /> : <>
-          <Stat
-            big={totalUsd != null ? money(totalUsd) : `${fmt(jar.total)} ${stock.ticker}`}
-            small={`${t(state === "Opened" ? "of {stock} given" : state === "Refunding" ? "of {stock} still to return" : "of {stock} inside", { stock: stock.label })}${totalUsd != null ? ` · ${fmt(jar.total)} ${stock.ticker}` : ""}`} />
-          <Stat big={String(owners.size)} small={t(owners.size === 1 ? "person chipped in" : "people chipped in", { count: owners.size })} />
-          </>}
-          <Stat
-            big={state === "Opened" ? t("opened") : state === "Refunding" ? t("returning") : expired ? t("past its last day") : beforeUnlock ? when(jar.unlockAt) : t("ready to open")}
-            small={state === "Collecting" && beforeUnlock ? t("opens") : t("status")} />
-          {state === "Collecting" && (
-            <Stat big={when(jar.expiresAt)}
-              small={t("last day to open · after it, everyone gets their part back")} />
-          )}
+      <dl className="sj-status">
+        <div>
+          <dt>{t("Inside")}</dt>
+          <dd>
+            {owners.size === 0 && state === "Collecting" ? t("Empty") : totalUsd != null ? money(totalUsd) : `${fmt(jar.total)} ${stock.ticker}`}
+            <small>{owners.size === 0 ? t("no one yet") : `${owners.size} ${t(owners.size === 1 ? "person chipped in" : "people chipped in", { count: owners.size })}`}</small>
+          </dd>
         </div>
-        <p style={{ fontSize: 16, lineHeight: 1.55, margin: "18px 0 0" }}>
-          {state === "Opened"
-            ? t("Opened by {name}. The stock is theirs now.", { name: nm(jar.recipient) })
-            : state === "Refunding"
-              ? t("This jar could not reach its recipient, so every part goes back to whoever put it in. Nobody else can take it.")
-              : t("Until {name} opens it, every part still belongs to the person who put it in.", { name: nm(jar.recipient) })}
-        </p>
+        <div>
+          <dt>{state === "Collecting" && beforeUnlock ? t("Opens") : t("status")}</dt>
+          <dd>
+            {state === "Opened" ? t("opened") : state === "Refunding" ? t("returning") : expired ? t("past its last day") : beforeUnlock ? day(jar.unlockAt) : t("ready to open")}
+            {state === "Collecting" && beforeUnlock && <small>{hour(jar.unlockAt)}</small>}
+          </dd>
+        </div>
         {state === "Collecting" && (
-          <p style={{ ...small, margin: "8px 0 0" }}>
-            {t("If the stock's own rules don't let {name} receive it, or nobody opens the jar by {date}, everyone takes their own part back. No admin can move the money.", { name: nm(jar.recipient), date: when(jar.expiresAt) })}
-          </p>
+          <div>
+            <dt>{t("Refunds from")}</dt>
+            <dd>{day(jar.expiresAt)}<small>{hour(jar.expiresAt)}</small></dd>
+          </div>
         )}
-        {state === "Collecting" && !eligible && (
-          <p style={{ ...small, color: "var(--gold)" }}>{t("The stock's own rules no longer allow sending it to this recipient.")}</p>
-        )}
-      </div>
+      </dl>
+      {state === "Opened" && <p style={{ ...small, fontSize: 17, margin: "16px 0 0" }}>{t("Opened by {name}. The stock is theirs now.", { name: nm(jar.recipient) })}</p>}
+      {state === "Refunding" && <p style={{ ...small, fontSize: 17, margin: "16px 0 0" }}>{t("This jar could not reach its recipient, so every part goes back to whoever put it in. Nobody else can take it.")}</p>}
+      {state === "Collecting" && !eligible && <p style={{ ...small, color: "var(--gold)" }}>{t("The stock's own rules no longer allow sending it to this recipient.")}</p>}
 
       <div id="act" style={{ scrollMarginTop: 80 }} />
       {viewOnly !== false ? (
@@ -387,21 +382,27 @@ export default function JarPage() {
           </section>
         )
       ) : !isConnected ? (
-        <section style={{ marginBottom: 8 }}>
+        <section style={{ ...card, marginTop: 24 }}>
+          {state === "Collecting" && beforeUnlock && eligible && (
+            <>
+              <h2 style={h2}>{t("Chip in")}</h2>
+              <p style={{ ...small, margin: "0 0 18px" }}>{t("You pay in ETH on Base. The page buys {stock} stock and puts it in the jar.", { stock: stock.label })}</p>
+            </>
+          )}
           {hasWallet ? (
             <button onClick={() => connect({ connector: connectors[0] })} style={btn}>{t("Connect wallet to chip in")}</button>
           ) : (
             <>
               <a href={walletLink} style={{ ...btn, display: "inline-block", textDecoration: "none" }}>{t("Chip in with Coinbase Wallet")}</a>
-              <button onClick={() => connect({ connector: connectors[0] })} style={{ ...pillBtn, marginLeft: 8 }}>{t("Other wallet")}</button>
+              <button onClick={() => connect({ connector: connectors[0] })} className="sj-textlink" style={{ background: "none", border: 0, marginLeft: 18, cursor: "pointer", font: "inherit", fontWeight: 600 }}>{t("Use another wallet")}</button>
             </>
           )}
           {!(state === "Collecting" && owners.size <= 1) && <button onClick={copy} style={{ ...pillBtn, marginLeft: 8 }}>{copied ? t("Link copied") : t("Copy link")}</button>}
-          <p style={{ ...small, marginTop: 12 }}>
-            {t("You pay in ETH on Base; the page buys {stock} stock and puts it in the jar in one go. You need a wallet on Base with a few dollars of ETH.", { stock: stock.label })}
+          <p style={{ ...small, fontSize: 13, margin: "14px 0 0" }}>
+            {t("Two taps in your wallet: buy the stock, then put it in the jar. It stays yours until the jar is opened.")}
           </p>
           {state === "Collecting" && (
-            <details style={{ ...card, padding: 16, marginTop: 16 }}>
+            <details style={{ marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--line)" }}>
               <summary style={{ cursor: "pointer", fontWeight: 600 }}>{t("Is this jar for you?")}</summary>
               <p style={{ ...small, margin: "10px 0 0" }}>
                 {t("It opens on {date} for the wallet {name}. On that day, come back to this page with that wallet (Coinbase Wallet or the Base app) and press Open. The stock lands in your wallet. Until then you don't need to do anything.", { date: when(jar.unlockAt), name: nm(jar.recipient) })}
@@ -412,7 +413,7 @@ export default function JarPage() {
       ) : (
         <>
           {state === "Collecting" && beforeUnlock && eligible && (
-            <section style={{ marginBottom: 28 }}>
+            <section style={{ ...card, marginTop: 24 }}>
               <h2 style={h2}>{t("Chip in")}</h2>
               <label htmlFor="sj-note" style={label}>{t("A few words for them (stays on chain for good)")}</label>
               <input id="sj-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={140} placeholder={t("Happy birthday! For your first car")} style={input} />
@@ -476,9 +477,9 @@ export default function JarPage() {
       )}
 
       {state === "Collecting" && owners.size <= 1 && (
-        <div style={{ ...card, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", margin: "20px 0", padding: "16px 4px", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}>
           <div>
-            <p className="serif" style={{ fontSize: 20, margin: "0 0 4px" }}>{owners.size === 0 ? t("Nobody has chipped in yet.") : t("Just started. One friend so far.")}</p>
+            <p style={{ fontSize: 17, fontWeight: 600, margin: "0 0 2px" }}>{owners.size === 0 ? t("Nobody has chipped in yet.") : t("Just started. One friend so far.")}</p>
             <p style={{ ...small, margin: 0 }}>{t("A jar fills up when the link goes round the family chat.")}</p>
           </div>
           <button onClick={copy} className="btn-ghost">{copied ? t("Link copied") : t("Copy link to invite")}</button>
@@ -488,19 +489,17 @@ export default function JarPage() {
       {msg && <p style={{ marginTop: 12, color: msg.ok ? "var(--green)" : "#a3261b", lineHeight: 1.5 }}>{t(msg.text)}</p>}
 
       {!JAR_LOCAL && (
-        <div style={{ display: "flex", gap: 14, alignItems: "flex-start", padding: "16px 18px", margin: "0 0 20px", borderRadius: 18, border: "1px solid var(--line)", background: "var(--card)", boxShadow: "var(--shadow)" }}>
-          <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none", marginTop: 2 }}>
+        <p style={{ ...small, display: "flex", gap: 12, alignItems: "flex-start", margin: "20px 0" }}>
+          <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none", marginTop: 2 }}>
             <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
             <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
           </svg>
-          <div>
-            <p style={{ margin: 0, fontSize: 17, fontWeight: 600, color: "var(--text)" }}>{t("Your money sits in a public contract, not with us.")}</p>
-            <p style={{ ...small, margin: "4px 0 0" }}>
-              {t("Nobody, including us, can move it. Your part stays yours until they open it.")}{" "}
-              <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{t("Check it yourself")}</a> · <a href="/proof">{t("live proof")}</a>
-            </p>
-          </div>
-        </div>
+          <span>
+            <b style={{ color: "var(--text)" }}>{t("The jar holds the money, not us.")}</b>{" "}
+            {t("Nobody can move it. If no one opens the jar by {date}, each part goes back to whoever put it in.", { date: day(jar.expiresAt) })}{" "}
+            <a href="/proof">{t("Check it live")}</a>
+          </span>
+        </p>
       )}
 
       {entries.length > 0 && <h2 style={{ ...h2, marginTop: 32 }}>{t("Who chipped in")}</h2>}
@@ -536,6 +535,8 @@ export default function JarPage() {
       {state === "Collecting" && beforeUnlock && !expired && viewOnly === false && (
         <a href="#act" className="sj-sticky btn-cream">{t("Chip in for {name}", { name: tagName })}</a>
       )}
+      </div>
+      </div>
     </main>
   );
 }
@@ -590,13 +591,14 @@ function Stat({ big, small: s }: { big: string; small: string }) {
 }
 
 const wrap: React.CSSProperties = { maxWidth: 720, margin: "0 auto", padding: "28px 24px 24px" };
+const wideWrap: React.CSSProperties = { maxWidth: 1180, margin: "0 auto", padding: "16px 24px 24px" };
 const backLink: React.CSSProperties = { color: "var(--muted)", fontSize: 14 };
 const lead: React.CSSProperties = { color: "var(--muted)", fontSize: 17, lineHeight: 1.55 };
-const card: React.CSSProperties = { border: "1px solid var(--line)", borderRadius: 20, padding: 22, background: "var(--card)", boxShadow: "var(--shadow)", marginBottom: 20 };
-const h2: React.CSSProperties = { fontSize: 24, margin: "0 0 12px", fontWeight: 600 };
+const card: React.CSSProperties = { border: "none", borderRadius: 24, padding: 24, background: "var(--card)", boxShadow: "var(--shadow)", marginBottom: 20 };
+const h2: React.CSSProperties = { fontSize: 22, margin: "0 0 6px", fontWeight: 600 };
 const btn: React.CSSProperties = { background: "var(--cream)", color: "var(--ink)", border: "none", borderRadius: 999, padding: "14px 24px", fontSize: 16, fontWeight: 600 };
 const pillBtn: React.CSSProperties = { background: "transparent", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "10px 16px", fontSize: 14 };
-const label: React.CSSProperties = { display: "block", color: "var(--gold)", fontSize: 13, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 };
+const label: React.CSSProperties = { display: "block", color: "var(--text)", fontSize: 15, fontWeight: 600, marginBottom: 10 };
 const input: React.CSSProperties = { width: "100%", background: "var(--bg)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 20 };
 const pill: React.CSSProperties = { background: "var(--card)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "12px 18px", fontSize: 16, fontWeight: 600, cursor: "pointer" };
 const small: React.CSSProperties = { color: "var(--muted)", fontSize: 15, lineHeight: 1.55 };

@@ -1313,5 +1313,135 @@
     "key": "waiting for the first coin",
     "where": "jar page /jar/[id]",
     "note": ""
+  },
+  {
+    "key": "A group gift in real {stock} stock. Chip in from 10 cents. {name} opens it on {date}, or everyone gets their own part back.",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Check it live",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Empty so far. Be the first coin in the jar.",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Example jar. Each coin is one friend's part.",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "For a {a}, a {b}, a {c}.",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "birthday",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "graduation",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "new baby",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Friends chip in from 10 cents. One jar fills with real stock, and the person you love opens it on their day.",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "If it never reaches them",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Inside",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Nobody can move it. If no one opens the jar by {date}, each part goes back to whoever put it in.",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Nobody can take the money out, not even us.",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Opens",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Refunds from",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "See how it works",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "See the live proof",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Step 1",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Step 2",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Stock Jar on Base",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "The jar holds the money, not us.",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "The jar holds the money, not us. It can only end one of two ways: the person opens it, or everyone gets their part back.",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "The jar holds the money. Not us.",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Use another wallet",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "You pay in ETH on Base. The page buys {stock} stock and puts it in the jar.",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "no one yet",
+    "where": "home /jar or jar page /jar/[id]",
+    "note": ""
   }
 ]

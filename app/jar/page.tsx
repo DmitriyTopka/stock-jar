@@ -88,25 +88,31 @@ export default function NewJar() {
     <main>
       <section className="wrapx hero" style={{ paddingTop: 48, paddingBottom: 24 }}>
         <div>
-          <p style={eyebrow}>{t("Group gifts on Base")}</p>
+          <p style={eyebrow}>{t("Stock Jar on Base")}</p>
           <h1 className="serif" style={h1}>{t("A group gift of real stock.")}</h1>
-          <p style={lead}>
-            {t("Friends each put a few dollars of Apple, Nvidia, Alphabet or Meta stock into one jar for someone they love. It opens on the day you pick. If it never reaches them, everyone takes their own part back.")}
+          <p style={{ ...lead, fontSize: 22, lineHeight: 1.45, maxWidth: "30ch", margin: "0 0 10px" }}>
+            {t("Friends chip in from 10 cents. One jar fills with real stock, and the person you love opens it on their day.")}
           </p>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", alignItems: "center" }}>
-            <a href="#start" className="btn-cream">{t("Start a jar")}</a>
-            <a href="#how" className="btn-ghost">{t("How it works")}</a>
-          </div>
-          <p style={{ margin: "22px 0 6px", fontSize: 15 }}>{t("Your part stays yours until they open it.")}</p>
-          <p className="proofline" style={{ margin: 0 }}>
-            {rich(t("open source contract {address} · nobody can take the money out · {proof}"), {
-              address: <a href={`https://basescan.org/address/${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{short}</a>,
-              proof: <a href="/proof">{t("live proof")}</a>,
+          <p style={{ fontSize: 17, color: "var(--muted)", margin: "0 0 28px" }}>
+            {rich(t("For a {a}, a {b}, a {c}."), {
+              a: <b style={occ}>{t("birthday")}</b>,
+              b: <b style={occ}>{t("graduation")}</b>,
+              c: <b style={occ}>{t("new baby")}</b>,
             })}
-            {stats && stats.realJars > 0 && stats.realPeople > 0 ? " · " + t("{jars}, {people} so far", {
-              jars: t(stats.realJars === 1 ? "{count} jar" : "{count} jars", { count: stats.realJars }),
-              people: t(stats.realPeople === 1 ? "{count} person" : "{count} people", { count: stats.realPeople }),
-            }) : ""}
+          </p>
+          <div style={{ display: "flex", gap: 22, flexWrap: "wrap", alignItems: "center" }}>
+            <a href="#start" className="btn-cream">{t("Start a jar")}</a>
+            <a href="#how" className="sj-textlink">{t("See how it works")}</a>
+          </div>
+          <p style={{ margin: "28px 0 0", fontSize: 15, color: "var(--muted)", display: "flex", gap: 10, alignItems: "flex-start" }}>
+            <Lock />
+            <span>
+              {t("Nobody can take the money out, not even us.")}{" "}<a href="/proof">{t("Check it live")}</a>
+              {stats && stats.realJars > 0 && stats.realPeople > 0 ? " · " + t("{jars}, {people} so far", {
+                jars: t(stats.realJars === 1 ? "{count} jar" : "{count} jars", { count: stats.realJars }),
+                people: t(stats.realPeople === 1 ? "{count} person" : "{count} people", { count: stats.realPeople }),
+              }) : ""}
+            </span>
           </p>
         </div>
         <div className="jarside" style={jarCard}>
@@ -119,31 +125,31 @@ export default function NewJar() {
                 style={{ ...pill, borderColor: s.ticker === ticker ? "var(--gold)" : "var(--line)" }}>{s.label}</button>
             ))}
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", width: "100%", marginTop: 14, gap: 12, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 13, fontWeight: 600, letterSpacing: 1.4, color: "var(--gold)" }}>{t("EXAMPLE JAR")}</span>
-            <span style={{ fontSize: 13, color: "var(--muted)" }}>{t("Each coin is one friend's part.")}</span>
-          </div>
+          <p style={{ fontSize: 13, color: "var(--muted)", margin: "12px 0 0", textAlign: "center" }}>{t("Example jar. Each coin is one friend's part.")}</p>
         </div>
       </section>
 
-      <div style={{ background: "var(--dark)", marginTop: 64, padding: "64px 0 72px" }}>
-      <section id="how" className="wrapx">
-        <h2 className="serif" style={{ ...h2, color: "#f6ecda" }}>{t("How a jar works")}</h2>
-        <p style={{ ...lead, maxWidth: "60ch", color: "#d9c8aa" }}>{t("Friends chip in. The jar holds the money, not us, and it can only end one of two ways.")}</p>
-        <div className="states">
+      <section id="how" className="wrapx sj-how" style={{ paddingTop: 96 }}>
+        <div className="sj-how-head">
+          <h2 className="serif" style={h2}>{t("How a jar works")}</h2>
+          <p style={{ ...lead, maxWidth: "34ch" }}>{t("The jar holds the money, not us. It can only end one of two ways: the person opens it, or everyone gets their part back.")}</p>
+          <a href="#start" className="btn-cream">{t("Start a jar")}</a>
+        </div>
+        <ol className="sj-steps">
           {STATES.map((st) => (
-            <div key={st.title} style={stateCard}>
-              <div style={{ maxWidth: 260, margin: "0 auto" }}>
+            <li key={st.title} className={st.state === "refunding" ? "sj-step sj-step-alt" : "sj-step"}>
+              <div className="sj-step-jar">
                 <JarPhoto coins={st.state === "collecting" ? demo(st.bands.length) : []} returning={st.state === "refunding" ? 3 : 0} state={st.state} ticker="AAPL" tag={{ to: "Masha", date: "Dec 24" }} />
               </div>
-              <p className="mono" style={{ fontSize: 12, color: "var(--gold)", margin: "16px 0 6px", letterSpacing: 1 }}>{st.num} · {t(st.step)}</p>
-              <h3 style={{ fontSize: 18, margin: "0 0 8px" }}>{t(st.title)}</h3>
-              <p style={{ ...small, margin: 0, fontSize: 15 }}>{t(st.text)}</p>
-            </div>
+              <div>
+                <p style={{ fontSize: 15, fontWeight: 600, color: "var(--gold)", margin: "0 0 4px" }}>{t(st.step)}</p>
+                <h3 style={{ fontSize: 22, lineHeight: 1.3, margin: "0 0 6px" }}>{t(st.title)}</h3>
+                <p style={{ ...small, margin: 0 }}>{t(st.text)}</p>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </section>
-      </div>
 
       <section id="start" className="wrapx split" style={{ paddingTop: 72 }}>
         <div>
@@ -234,33 +240,31 @@ export default function NewJar() {
 
       <section className="wrapx split" style={{ paddingTop: 80 }}>
         <div>
-          <h2 className="serif" style={h2}>{t("Who holds the money")}</h2>
-          <p className="serif" style={{ fontSize: 22, margin: "0 0 14px", color: "var(--text)" }}>{t("The jar holds it. Not us.")}</p>
-          <p style={{ ...lead, marginBottom: 0 }}>
+          <h2 className="serif" style={h2}>{t("The jar holds the money. Not us.")}</h2>
+          <p style={{ ...lead, marginBottom: 12 }}>
             {t("Every part sits in one public contract on Base and still counts as yours until the jar is opened. It has no owner and no admin key, so the person who built Stock Jar can't touch it either. Anyone can read the code and every jar on Basescan.")}
           </p>
+          <a href="/proof" className="sj-textlink">{t("See the live proof")}</a>
         </div>
-        <div style={{ ...needCard, background: "transparent" }}>
-          <p className="proofline" style={{ margin: 0 }}>
-            {t("contract")}&nbsp;&nbsp;<a href={`https://basescan.org/address/${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{JAR_ADDRESS}</a><br />
-            {t("source")}&nbsp;&nbsp;&nbsp;&nbsp;{t("verified on Basescan and Sourcify")}<br />
-            {t("owner")}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{t("none")}<br />
-            {t("admin key")}&nbsp;{t("none")}<br />
-            {t("stock")}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;{t("Coinbase Tokenized Stocks (AAPLc and others)")}<br />
-            {t("checks")}&nbsp;&nbsp;&nbsp;&nbsp;<a href="/proof">{t("read live from Base mainnet")}</a>
-          </p>
-        </div>
+        <dl className="sj-facts">
+          <div><dt>{t("contract")}</dt><dd><a href={`https://basescan.org/address/${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{JAR_ADDRESS ? `${JAR_ADDRESS.slice(0, 6)}…${JAR_ADDRESS.slice(-4)}` : ""}</a></dd></div>
+          <div><dt>{t("source")}</dt><dd>{t("verified on Basescan and Sourcify")}</dd></div>
+          <div><dt>{t("owner")}</dt><dd>{t("none")}</dd></div>
+          <div><dt>{t("admin key")}</dt><dd>{t("none")}</dd></div>
+          <div><dt>{t("stock")}</dt><dd>{t("Coinbase Tokenized Stocks (AAPLc and others)")}</dd></div>
+          <div><dt>{t("checks")}</dt><dd><a href="/proof">{t("read live from Base mainnet")}</a></dd></div>
+        </dl>
       </section>
 
       <section className="wrapx" style={{ paddingTop: 80 }}>
-        <div style={{ maxWidth: 760 }}>
         <h2 className="serif" style={h2}>{t("Questions people ask")}</h2>
-        {FAQ.map(([q, a]) => (
-          <details key={q} style={faq}>
-            <summary style={{ cursor: "pointer", fontWeight: 600, fontSize: 16 }}>{t(q)}</summary>
-            <p style={{ ...small, margin: "10px 0 0", fontSize: 15 }}>{t(a)}</p>
-          </details>
-        ))}
+        <div className="sj-faq">
+          {FAQ.map(([q, a]) => (
+            <div key={q}>
+              <h3 style={{ fontSize: 17, fontWeight: 600, margin: "0 0 6px" }}>{t(q)}</h3>
+              <p style={{ ...small, margin: 0 }}>{t(a)}</p>
+            </div>
+          ))}
         </div>
       </section>
     </main>
@@ -269,24 +273,25 @@ export default function NewJar() {
 
 // Text here is the English key; it is translated with t() where it is shown.
 const STATES: { num: string; step: string; title: string; text: string; state: "collecting" | "opened" | "refunding"; bands: { amount: number }[] }[] = [
-  { num: "01", step: "COLLECTING", title: "Friends chip in", text: "Anyone with the link adds their part with a note. Until the day, each part still belongs to the person who put it in.", state: "collecting", bands: [{ amount: 3 }, { amount: 2 }, { amount: 1 }] },
-  { num: "02", step: "OPENED", title: "They open it on the day", text: "On the date you picked, the person it is for opens the jar and the stock lands in their wallet.", state: "opened", bands: [{ amount: 3 }, { amount: 2 }, { amount: 2 }, { amount: 1 }] },
-  { num: "03", step: "RETURNED", title: "Or everyone gets their part back", text: "If it can't reach them, or nobody opens it by its last day, each part goes back only to whoever put it in.", state: "refunding", bands: [{ amount: 2 }, { amount: 2 }, { amount: 1 }] },
+  { num: "01", step: "Step 1", title: "Friends chip in", text: "Anyone with the link adds their part with a note. Until the day, each part still belongs to the person who put it in.", state: "collecting", bands: [{ amount: 3 }, { amount: 2 }, { amount: 1 }] },
+  { num: "02", step: "Step 2", title: "They open it on the day", text: "On the date you picked, the person it is for opens the jar and the stock lands in their wallet.", state: "opened", bands: [{ amount: 3 }, { amount: 2 }, { amount: 2 }, { amount: 1 }] },
+  { num: "03", step: "If it never reaches them", title: "Or everyone gets their part back", text: "If it can't reach them, or nobody opens it by its last day, each part goes back only to whoever put it in.", state: "refunding", bands: [{ amount: 2 }, { amount: 2 }, { amount: 1 }] },
 ];
 
 const lead: React.CSSProperties = { color: "var(--muted)", margin: "0 0 28px", fontSize: 18, lineHeight: 1.55, maxWidth: "52ch" };
-const eyebrow: React.CSSProperties = { fontSize: 13, fontWeight: 600, letterSpacing: 1.4, textTransform: "uppercase", color: "var(--gold)", margin: "0 0 18px", fontFamily: "var(--sans)" };
-const h1: React.CSSProperties = { fontSize: "clamp(40px, 6vw, 64px)", lineHeight: 1.04, margin: "0 0 22px" };
+const eyebrow: React.CSSProperties = { fontSize: 15, fontWeight: 600, color: "var(--gold)", margin: "0 0 16px" };
+const occ: React.CSSProperties = { color: "var(--text)", fontWeight: 600 };
+const h1: React.CSSProperties = { fontSize: "clamp(44px, 6.2vw, 76px)", lineHeight: 1.02, letterSpacing: "-0.035em", margin: "0 0 22px", textWrap: "balance" };
 const h2: React.CSSProperties = { fontSize: "clamp(28px, 3.4vw, 38px)", lineHeight: 1.1, margin: "0 0 14px" };
 const jarCard: React.CSSProperties = { display: "flex", flexDirection: "column", alignItems: "center", padding: 0 };
-const stateCard: React.CSSProperties = { padding: 24, borderRadius: 22, border: "1px solid var(--line)", background: "var(--card)", boxShadow: "var(--shadow)" };
+
 const needCard: React.CSSProperties = { padding: 24, borderRadius: 22, border: "1px solid var(--line)", background: "var(--card)", boxShadow: "var(--shadow)" };
 const needList: React.CSSProperties = { margin: 0, paddingLeft: 18, color: "var(--text)", fontSize: 15, lineHeight: 1.6, display: "grid", gap: 10 };
 const warn: React.CSSProperties = { color: "var(--gold)", fontSize: 15 };
 const btn: React.CSSProperties = { background: "var(--cream)", color: "var(--ink)", border: "none", borderRadius: 999, padding: "14px 24px", fontSize: 16, fontWeight: 600 };
 const pill: React.CSSProperties = { background: "transparent", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 999, padding: "10px 18px", fontSize: 15 };
 const row: React.CSSProperties = { display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 24 };
-const label: React.CSSProperties = { display: "block", color: "var(--gold)", fontSize: 13, fontWeight: 600, marginBottom: 10, textTransform: "uppercase", letterSpacing: 1 };
+const label: React.CSSProperties = { display: "block", color: "var(--text)", fontSize: 15, fontWeight: 600, marginBottom: 10 };
 const input: React.CSSProperties = { width: "100%", background: "var(--card)", boxShadow: "var(--shadow)", color: "var(--text)", border: "1px solid var(--line)", borderRadius: 12, padding: "14px 16px", fontSize: 17, marginBottom: 24 };
 const small: React.CSSProperties = { color: "var(--muted)", fontSize: 15, marginTop: 12, lineHeight: 1.55 };
 const code: React.CSSProperties = { display: "block", wordBreak: "break-all", fontSize: 13, background: "var(--card)", boxShadow: "var(--shadow)", padding: 12, borderRadius: 10 };
@@ -310,3 +315,12 @@ const FAQ: [string, string][] = [
 
 const faq: React.CSSProperties = { borderBottom: "1px solid var(--line)", padding: "18px 2px" };
 const errStyle: React.CSSProperties = { marginTop: 20, color: "#a3261b", fontSize: 15, lineHeight: 1.5 };
+
+function Lock() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none", marginTop: 2 }}>
+      <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
+    </svg>
+  );
+}
