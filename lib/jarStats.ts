@@ -61,4 +61,4 @@ async function compute(): Promise<Stats> {
   };
 }
 
-export const jarStats = unstable_cache(compute, ["jar-stats-v1"], { revalidate: 60 });
+export const jarStats = unstable_cache(compute, ["jar-stats-v2"], { revalidate: 60 });
