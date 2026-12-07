@@ -1443,5 +1443,15 @@
     "key": "no one yet",
     "where": "home /jar or jar page /jar/[id]",
     "note": ""
+  },
+  {
+    "key": "Instead of cash in an envelope, friends chip in from 10 cents. One jar fills with real stock, and the person you love opens it on their day.",
+    "where": "jar home /jar, hero",
+    "note": "lead under the title"
+  },
+  {
+    "key": "Each friend needs a wallet on Base with a few dollars of ETH. Not available to people in the United States.",
+    "where": "jar home /jar, hero",
+    "note": "honest line under the buttons"
   }
 ]

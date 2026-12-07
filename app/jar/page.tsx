@@ -91,7 +91,7 @@ export default function NewJar() {
           <p style={eyebrow}>{t("Stock Jar on Base")}</p>
           <h1 className="serif" style={h1}>{t("A group gift of real stock.")}</h1>
           <p style={{ ...lead, fontSize: 22, lineHeight: 1.45, maxWidth: "30ch", margin: "0 0 10px" }}>
-            {t("Friends chip in from 10 cents. One jar fills with real stock, and the person you love opens it on their day.")}
+            {t("Instead of cash in an envelope, friends chip in from 10 cents. One jar fills with real stock, and the person you love opens it on their day.")}
           </p>
           <p style={{ fontSize: 17, color: "var(--muted)", margin: "0 0 28px" }}>
             {rich(t("For a {a}, a {b}, a {c}."), {
@@ -104,6 +104,9 @@ export default function NewJar() {
             <a href="#start" className="btn-cream">{t("Start a jar")}</a>
             <a href="#how" className="sj-textlink">{t("See how it works")}</a>
           </div>
+          <p style={{ margin: "18px 0 0", fontSize: 15, color: "var(--muted)", maxWidth: "46ch" }}>
+            {t("Each friend needs a wallet on Base with a few dollars of ETH. Not available to people in the United States.")}
+          </p>
           <p style={{ margin: "28px 0 0", fontSize: 15, color: "var(--muted)", display: "flex", gap: 10, alignItems: "flex-start" }}>
             <Lock />
             <span>
