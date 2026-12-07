@@ -15,7 +15,7 @@ export const pub = createPublicClient({
 
 // Jars that Dima made himself to test the live path. They stay visible, but
 // they are labelled and never counted as real use.
-export const TEST_JARS = new Set<string>(["1", "2", "3"]);
+export const TEST_JARS = new Set<string>(["1", "2", "3", "4"]);
 
 export type JarData = {
   id: string;
