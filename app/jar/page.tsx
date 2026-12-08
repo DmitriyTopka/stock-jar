@@ -9,7 +9,8 @@ import type { JarCoin } from "@/lib/jarItems";
 // an example; real jars always draw coins from the contract.
 const demo = (n: number): JarCoin[] => Array.from({ length: n }, (_, i) => ({ who: `example${i}`, color: colorFor(i), amount: 0n, note: "", index: i }));
 import { useViewOnly, VIEW_ONLY_NOTE } from "@/lib/geo";
-import { useAccount, useConnect, usePublicClient } from "wagmi";
+import { useAccount, usePublicClient } from "wagmi";
+import { useWalletChoice } from "@/lib/useWalletChoice";
 import { parseUnits, parseEventLogs, isAddress } from "viem";
 import { JAR_ABI, JAR_ADDRESS, JAR_CHAIN, JAR_STOCKS, DECIMALS, plainError } from "@/lib/jar";
 import { useJarTx } from "@/lib/useJarTx";
@@ -43,10 +44,7 @@ export default function NewJar() {
   }, []);
 
   const { address, isConnected } = useAccount();
-  const { connect, connectors } = useConnect();
-  // A browser wallet (MetaMask, Rabby, Coinbase extension) connects directly. Only
-  // without one do we fall back to the Coinbase Wallet popup, which some regions block.
-  const connectWallet = () => connect({ connector: (Boolean((window as unknown as { ethereum?: unknown }).ethereum) && connectors.find((c) => c.type === "injected")) || connectors[0] });
+  const { connectWallet, walletPicker, hasBrowserWallet } = useWalletChoice();
   const pub = usePublicClient({ chainId: JAR_CHAIN.id });
   const send = useJarTx();
   const stock = JAR_STOCKS.find((s) => s.ticker === ticker)!;
@@ -89,6 +87,7 @@ export default function NewJar() {
 
   return (
     <main>
+      {walletPicker}
       <section className="wrapx hero" style={{ paddingTop: 48, paddingBottom: 24 }}>
         <div>
           <p style={eyebrow}>{t("Stock Jar on Base")}</p>
@@ -178,7 +177,7 @@ export default function NewJar() {
               </div>
             )
           ) : !isConnected ? (
-            hasWallet ? (
+            (hasWallet || hasBrowserWallet) ? (
               <button onClick={connectWallet} style={btn}>{t("Connect wallet to start a jar")}</button>
             ) : (
               <div>

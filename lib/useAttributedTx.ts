@@ -93,7 +93,9 @@ export function useAttributedTx() {
         if (!hash) throw new Error("The wallet reported no transaction");
         return hash as `0x${string}`;
       }
-      return sendTransactionAsync({ to: call.to, data: call.data, value: call.value });
+      // chainId pins the send to Base: wagmi refuses rather than sending a Base
+      // route on whatever chain the wallet happens to be on.
+      return sendTransactionAsync({ to: call.to, data: call.data, value: call.value, chainId: base.id });
     },
 
     /** What the connected wallet says about carrying attribution. */

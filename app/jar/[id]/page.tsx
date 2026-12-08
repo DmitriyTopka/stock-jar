@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { useParams } from "next/navigation";
-import { useAccount, useConnect, usePublicClient } from "wagmi";
+import { useAccount, usePublicClient, useSwitchChain } from "wagmi";
+import { useWalletChoice } from "@/lib/useWalletChoice";
 import { formatUnits, parseUnits } from "viem";
 import { ERC20_ABI } from "@/lib/stockGift";
 import { JAR_ABI, JAR_ADDRESS, JAR_CHAIN, JAR_FROM_BLOCK, JAR_LOCAL, DECIMALS, STATE, plainError, short, stockByAddress } from "@/lib/jar";
@@ -52,11 +53,9 @@ export default function JarPage() {
   const { t } = useT();
   const { id: idParam } = useParams<{ id: string }>();
   const id = BigInt(idParam ?? "0");
-  const { address, isConnected } = useAccount();
-  const { connect, connectors } = useConnect();
-  // A browser wallet (MetaMask, Rabby, Coinbase extension) connects directly. Only
-  // without one do we fall back to the Coinbase Wallet popup, which some regions block.
-  const connectWallet = () => connect({ connector: (Boolean((window as unknown as { ethereum?: unknown }).ethereum) && connectors.find((c) => c.type === "injected")) || connectors[0] });
+  const { address, isConnected, chainId } = useAccount();
+  const { switchChainAsync } = useSwitchChain();
+  const { connectWallet, walletPicker, hasBrowserWallet } = useWalletChoice();
   const pub = usePublicClient({ chainId: JAR_CHAIN.id });
   const send = useJarTx();
   const attributed = useAttributedTx();
@@ -249,6 +248,7 @@ export default function JarPage() {
     setQuote(q);
     const before = balance;
     setStep(t("Buying the share…"));
+    if (chainId !== JAR_CHAIN.id) await switchChainAsync({ chainId: JAR_CHAIN.id });
     // No dataRaw on purpose: Coinbase Wallet declares the dataSuffix capability
     // but the jar's first real purchase (tx 0x1bd6ab1d...91d5) landed without
     // the suffix. A plain transaction with the suffix already in data keeps it.
@@ -323,6 +323,7 @@ export default function JarPage() {
 
   return (
     <main style={wideWrap}>
+      {walletPicker}
       <div className="sj-jargrid">
       <div className="sj-stage">
         <div className="jarstage" style={{ flex: "1 1 320px", maxWidth: 420, minWidth: 0, position: "relative" }}>
@@ -416,7 +417,7 @@ export default function JarPage() {
           )}
           {!canChip ? (
             state !== "Opened" && !(state === "Refunding" && pending.length === 0) && <button onClick={connectWallet} style={btn}>{state === "Refunding" ? t("Connect wallet to take your part back") : t("Connect wallet")}</button>
-          ) : hasWallet ? (
+          ) : (hasWallet || hasBrowserWallet) ? (
             <button onClick={connectWallet} style={btn}>{t("Connect wallet to chip in")}</button>
           ) : (
             <>

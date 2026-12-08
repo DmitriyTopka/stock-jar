@@ -358,5 +358,7 @@
   "Nobody opened this jar by its last day, so every part goes back to whoever put it in. Nobody else can take it.": "Банку не открыли до последнего дня, поэтому каждая часть возвращается тому, кто её положил. Никто другой её не заберёт.",
   "Connect wallet to take your part back": "Подключить кошелёк и забрать свою часть",
   "Connect wallet": "Подключить кошелёк",
-  "our own test": "наш собственный тест"
+  "our own test": "наш собственный тест",
+  "Choose a wallet": "Выбери кошелёк",
+  "Cancel": "Отмена"
 }
