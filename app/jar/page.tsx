@@ -44,6 +44,9 @@ export default function NewJar() {
 
   const { address, isConnected } = useAccount();
   const { connect, connectors } = useConnect();
+  // A browser wallet (MetaMask, Rabby, Coinbase extension) connects directly. Only
+  // without one do we fall back to the Coinbase Wallet popup, which some regions block.
+  const connectWallet = () => connect({ connector: (Boolean((window as unknown as { ethereum?: unknown }).ethereum) && connectors.find((c) => c.type === "injected")) || connectors[0] });
   const pub = usePublicClient({ chainId: JAR_CHAIN.id });
   const send = useJarTx();
   const stock = JAR_STOCKS.find((s) => s.ticker === ticker)!;
@@ -176,11 +179,11 @@ export default function NewJar() {
             )
           ) : !isConnected ? (
             hasWallet ? (
-              <button onClick={() => connect({ connector: connectors[0] })} style={btn}>{t("Connect wallet to start a jar")}</button>
+              <button onClick={connectWallet} style={btn}>{t("Connect wallet to start a jar")}</button>
             ) : (
               <div>
                 <a href={walletLink} style={{ ...btn, display: "inline-block", textDecoration: "none" }}>{t("Open in Coinbase Wallet")}</a>
-                <button onClick={() => connect({ connector: connectors[0] })} style={{ ...pill, marginLeft: 8 }}>{t("Other wallet")}</button>
+                <button onClick={connectWallet} style={{ ...pill, marginLeft: 8 }}>{t("Other wallet")}</button>
                 <p style={small}>{t("Starting a jar needs a wallet on Base. Coinbase Wallet and the Base app both work.")}</p>
               </div>
             )

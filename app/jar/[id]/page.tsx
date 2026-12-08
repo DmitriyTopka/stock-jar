@@ -54,6 +54,9 @@ export default function JarPage() {
   const id = BigInt(idParam ?? "0");
   const { address, isConnected } = useAccount();
   const { connect, connectors } = useConnect();
+  // A browser wallet (MetaMask, Rabby, Coinbase extension) connects directly. Only
+  // without one do we fall back to the Coinbase Wallet popup, which some regions block.
+  const connectWallet = () => connect({ connector: (Boolean((window as unknown as { ethereum?: unknown }).ethereum) && connectors.find((c) => c.type === "injected")) || connectors[0] });
   const pub = usePublicClient({ chainId: JAR_CHAIN.id });
   const send = useJarTx();
   const attributed = useAttributedTx();
@@ -412,13 +415,13 @@ export default function JarPage() {
             </>
           )}
           {!canChip ? (
-            state !== "Opened" && !(state === "Refunding" && pending.length === 0) && <button onClick={() => connect({ connector: connectors[0] })} style={btn}>{state === "Refunding" ? t("Connect wallet to take your part back") : t("Connect wallet")}</button>
+            state !== "Opened" && !(state === "Refunding" && pending.length === 0) && <button onClick={connectWallet} style={btn}>{state === "Refunding" ? t("Connect wallet to take your part back") : t("Connect wallet")}</button>
           ) : hasWallet ? (
-            <button onClick={() => connect({ connector: connectors[0] })} style={btn}>{t("Connect wallet to chip in")}</button>
+            <button onClick={connectWallet} style={btn}>{t("Connect wallet to chip in")}</button>
           ) : (
             <>
               <a href={walletLink} style={{ ...btn, display: "inline-block", textDecoration: "none" }}>{t("Chip in with Coinbase Wallet")}</a>
-              <button onClick={() => connect({ connector: connectors[0] })} className="sj-textlink" style={{ background: "none", border: 0, marginLeft: 18, cursor: "pointer", font: "inherit", fontWeight: 600 }}>{t("Use another wallet")}</button>
+              <button onClick={connectWallet} className="sj-textlink" style={{ background: "none", border: 0, marginLeft: 18, cursor: "pointer", font: "inherit", fontWeight: 600 }}>{t("Use another wallet")}</button>
             </>
           )}
           {!(canChip && owners.size <= 1) && <button onClick={copy} style={{ ...pillBtn, marginLeft: state === "Opened" ? 0 : 8 }}>{copied ? t("Link copied") : t("Copy link")}</button>}
