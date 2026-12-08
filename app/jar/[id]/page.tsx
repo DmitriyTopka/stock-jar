@@ -412,7 +412,7 @@ export default function JarPage() {
             </>
           )}
           {!canChip ? (
-            state !== "Opened" && <button onClick={() => connect({ connector: connectors[0] })} style={btn}>{state === "Refunding" ? t("Connect wallet to take your part back") : t("Connect wallet")}</button>
+            state !== "Opened" && !(state === "Refunding" && pending.length === 0) && <button onClick={() => connect({ connector: connectors[0] })} style={btn}>{state === "Refunding" ? t("Connect wallet to take your part back") : t("Connect wallet")}</button>
           ) : hasWallet ? (
             <button onClick={() => connect({ connector: connectors[0] })} style={btn}>{t("Connect wallet to chip in")}</button>
           ) : (
@@ -512,7 +512,7 @@ export default function JarPage() {
 
       {msg && <p style={{ marginTop: 12, color: msg.ok ? "var(--green)" : "#a3261b", lineHeight: 1.5 }}>{t(msg.text)}</p>}
 
-      {!JAR_LOCAL && (
+      {!JAR_LOCAL && state === "Collecting" && (
         <p style={{ ...small, display: "flex", gap: 12, alignItems: "flex-start", margin: "20px 0" }}>
           <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" style={{ flex: "none", marginTop: 2 }}>
             <rect x="4.5" y="10.5" width="15" height="10" rx="2.5" fill="none" stroke="var(--gold-fill)" strokeWidth="1.8" />
