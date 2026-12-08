@@ -2,7 +2,7 @@ import { BaseError, ContractFunctionRevertedError } from "viem";
 import { JAR_ABI, JAR_ADDRESS } from "@/lib/jar";
 import { pub, fmtDate, fmtUsd, basenames } from "@/lib/jarServer";
 import { unstable_cache } from "next/cache";
-import { jarStats, type Stats } from "@/lib/jarStats";
+import { freshJarStats, type Stats } from "@/lib/jarStats";
 import deployment from "@/lib/stockJarDeployment.json";
 import ProofView from "./ProofView";
 
@@ -44,7 +44,7 @@ const EMPTY: Stats = { rows: [], realJars: 0, realPeople: 0, realUSD: 0, opened:
 
 export default async function Proof() {
   const [read, blocked, normal] = await Promise.all([
-    jarStats().then((s) => s, () => null),
+    freshJarStats().then((s) => s, () => null),
     wouldCreate(SANCTIONED),
     wouldCreate(ORDINARY),
   ]);

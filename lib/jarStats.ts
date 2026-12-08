@@ -62,3 +62,14 @@ async function compute(): Promise<Stats> {
 }
 
 export const jarStats = unstable_cache(compute, ["jar-stats-v2"], { revalidate: 60 });
+
+// The cache serves the old copy first and refreshes in the background, so after
+// a quiet hour the first visitor saw numbers hours old (08.12: "Read at 7:38"
+// at 15:00 UTC). For /proof, read the chain again when the copy is over five
+// minutes old, and fall back to the old copy only if that read fails.
+const FRESH_MS = 5 * 60_000;
+export async function freshJarStats(): Promise<Stats> {
+  const s = await jarStats();
+  if (Date.now() - Date.parse(s.at) < FRESH_MS) return s;
+  return compute().catch(() => s);
+}
