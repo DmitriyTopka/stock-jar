@@ -20,7 +20,7 @@ export const TEST_JARS = new Set<string>(["1", "2", "3", "4"]);
 // The demo jar (08.12): made by the builder so a visitor or judge can try a real
 // chip-in. The jar itself is not counted, and neither are the builder's own
 // parts; a chip-in from any other wallet is real use and is counted.
-export const DEMO_JARS = new Set<string>(["5"]);
+export const DEMO_JARS = new Set<string>(["5", "6"]); // 6 is the one linked, back from Dec 28
 export const BUILDER_WALLETS = new Set<string>([
   "0xea532881cf100cce0668da7f44933a140d80da07", // deployer
   "0x6221a329003378e65fb475213d1e5f2a1109e211", // sirenamc.base.eth

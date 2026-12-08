@@ -112,7 +112,7 @@ export default function NewJar() {
           <p style={{ margin: "28px 0 0", fontSize: 15, color: "var(--muted)", display: "flex", gap: 10, alignItems: "flex-start" }}>
             <Lock />
             <span>
-              {t("Nobody can take the money out, not even us.")}{" "}<a href="/proof">{t("Check it live")}</a>{" · "}<a href="/jar/5">{t("Try a 10 cent chip-in on the demo jar")}</a>
+              {t("Nobody can take the money out, not even us.")}{" "}<a href="/proof">{t("Check it live")}</a>{" · "}<a href="/jar/6">{t("Try a 10 cent chip-in on the demo jar")}</a>
               {stats && stats.realJars > 0 && stats.realPeople > 0 ? " · " + t("{jars}, {people} so far", {
                 jars: t(stats.realJars === 1 ? "{count} jar" : "{count} jars", { count: stats.realJars }),
                 people: t(stats.realPeople === 1 ? "{count} person" : "{count} people", { count: stats.realPeople }),
