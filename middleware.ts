@@ -20,6 +20,9 @@ export function middleware(req: NextRequest) {
   // X still shows its card without serving the app to anyone.
   const path = req.nextUrl.pathname;
   const previewAsset = /^\/jar(\/\d{1,9})?\/opengraph-image$/.test(path);
+  // Pictures in /public (the jar, the coins, the background) are only pictures:
+  // without them a visitor from the US saw broken image icons on the view-only pages.
+  const staticImage = /^\/jar\/[\w.-]+\.(?:webp|png|jpe?g)$/.test(path);
   // Read-only pages: a judge or visitor in the US can see what a jar is and
   // check the proof, but the pages switch off every button that trades (see
   // lib/geo.ts). The quote and price APIs, /gift, /claim and /shop stay closed.
@@ -28,7 +31,7 @@ export function middleware(req: NextRequest) {
     (path === "/" && process.env.NEXT_PUBLIC_SITE === "jar");
   const us = BLOCKED.has(country.toUpperCase());
 
-  if (us && !previewAsset && !viewOnly) {
+  if (us && !previewAsset && !staticImage && !viewOnly) {
     const url = req.nextUrl.clone();
     const jar = /^\/jar\/(\d{1,9})$/.exec(req.nextUrl.pathname)?.[1];
     url.pathname = "/unavailable";

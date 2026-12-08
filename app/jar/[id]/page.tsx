@@ -416,7 +416,7 @@ export default function JarPage() {
             </>
           )}
           {!canChip ? (
-            state !== "Opened" && !(state === "Refunding" && pending.length === 0) && <button onClick={connectWallet} style={btn}>{state === "Refunding" ? t("Connect wallet to take your part back") : t("Connect wallet")}</button>
+            state !== "Opened" && owners.size > 0 && !(state === "Refunding" && pending.length === 0) && <button onClick={connectWallet} style={btn}>{state === "Refunding" ? t("Connect wallet to take your part back") : t("Connect wallet")}</button>
           ) : (hasWallet || hasBrowserWallet) ? (
             <button onClick={connectWallet} style={btn}>{t("Connect wallet to chip in")}</button>
           ) : (
@@ -504,7 +504,7 @@ export default function JarPage() {
         </>
       )}
 
-      {state === "Collecting" && owners.size <= 1 && (
+      {canChip && owners.size <= 1 && (
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 16, flexWrap: "wrap", margin: "20px 0", padding: "16px 4px", borderTop: "1px solid var(--line)", borderBottom: "1px solid var(--line)" }}>
           <div>
             <p style={{ fontSize: 17, fontWeight: 600, margin: "0 0 2px" }}>{owners.size === 0 ? t("Nobody has chipped in yet.") : t("Just started. One friend so far.")}</p>
