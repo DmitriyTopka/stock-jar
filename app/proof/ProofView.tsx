@@ -14,7 +14,7 @@ export type ProofRow = {
   opens: string; total: string; people: number; state: number;
 };
 
-export default function ProofView({ read, stats, blocked, normal, sanctioned, firstOpenId, firstRefundId, jarAddress, deployTx, deployBlock, rows, readAt }: {
+export default function ProofView({ read, stats, blocked, normal, sanctioned, firstOpenId, firstRefundId, firstOpenTest, firstRefundTest, jarAddress, deployTx, deployBlock, rows, readAt }: {
   read: boolean;
   stats: { realJars: number; realPeople: number; realUSD: string; opened: number; refundedJars: number };
   blocked: Check;
@@ -22,6 +22,8 @@ export default function ProofView({ read, stats, blocked, normal, sanctioned, fi
   sanctioned: string;
   firstOpenId: string | null;
   firstRefundId: string | null;
+  firstOpenTest?: boolean;
+  firstRefundTest?: boolean;
   jarAddress: string;
   deployTx: string;
   deployBlock: string;
@@ -51,7 +53,7 @@ export default function ProofView({ read, stats, blocked, normal, sanctioned, fi
         <ul style={list}>
           <li>
             <b>{t("Create, send, claim.")}</b> {t("Anyone starts a jar, shares one link, the recipient opens it on the day.")}{" "}
-            {firstOpenId ? <a href={`/jar/${firstOpenId}`}>{t("Opened jar #{id}", { id: firstOpenId })}</a> : t("First opening is scheduled; it will be linked here.")}
+            {firstOpenId ? <a href={`/jar/${firstOpenId}`}>{t("Opened jar #{id}", { id: firstOpenId })}</a>{firstOpenTest ? ` (${t("our own test")})` : ""} : t("First opening is scheduled; it will be linked here.")}
           </li>
           <li>
             <b>{t("Who owns it before acceptance.")}</b>{" "}
@@ -68,7 +70,7 @@ export default function ProofView({ read, stats, blocked, normal, sanctioned, fi
           </li>
           <li>
             <b>{t("Expired jar refunds cleanly.")}</b> {t("If nobody opens it by its last day, anyone can switch the jar to returns, and each share goes back only to whoever put it in.")}{" "}
-            {firstRefundId ? <a href={`/jar/${firstRefundId}`}>{t("Returned jar #{id}", { id: firstRefundId })}</a> : t("First live return is scheduled; it will be linked here.")}
+            {firstRefundId ? <a href={`/jar/${firstRefundId}`}>{t("Returned jar #{id}", { id: firstRefundId })}</a>{firstRefundTest ? ` (${t("our own test")})` : ""} : t("First live return is scheduled; it will be linked here.")}
           </li>
         </ul>
       </section>

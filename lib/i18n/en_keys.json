@@ -1468,5 +1468,10 @@
     "key": "Connect wallet",
     "where": "jar page /jar/[id]",
     "note": ""
+  },
+  {
+    "key": "our own test",
+    "where": "/proof",
+    "note": ""
   }
 ]

@@ -51,8 +51,9 @@ export default async function Proof() {
   const stats = read ?? EMPTY;
   const names = read ? await basenames(stats.rows.map((r) => r.recipient)).catch(() => ({} as Record<string, string>)) : {};
   const nm = (a: string) => names[a.toLowerCase()] ?? `${a.slice(0, 6)}…${a.slice(-4)}`;
-  const firstRefund = stats.rows.find((r) => !r.test && r.state === 2);
-  const firstOpen = stats.rows.find((r) => !r.test && r.state === 1);
+  // Real jars first; until one exists, link our own test jar and say so.
+  const firstRefund = stats.rows.find((r) => !r.test && r.state === 2) ?? stats.rows.find((r) => r.state === 2);
+  const firstOpen = stats.rows.find((r) => !r.test && r.state === 1) ?? stats.rows.find((r) => r.state === 1);
 
   // The page reads the chain here, on the server; the text is drawn by a
   // client view so it follows the language picked in the header.
@@ -65,6 +66,8 @@ export default async function Proof() {
       sanctioned={SANCTIONED.slice(0, 8)}
       firstOpenId={firstOpen?.id ?? null}
       firstRefundId={firstRefund?.id ?? null}
+      firstOpenTest={!!firstOpen?.test}
+      firstRefundTest={!!firstRefund?.test}
       jarAddress={JAR_ADDRESS ?? ""}
       deployTx={deployment.tx}
       deployBlock={String(deployment.block)}
