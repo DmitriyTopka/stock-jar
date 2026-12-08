@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { jarLog } from "@/lib/jarLog";
-import { basenames, readJar, stockMeta, TEST_JARS } from "@/lib/jarServer";
+import { basenames, DEMO_JARS, readJar, stockMeta, TEST_JARS } from "@/lib/jarServer";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +17,7 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     const meta = jar ? await stockMeta(jar.token) : null;
     const names = jar ? await basenames([jar.recipient, jar.creator, ...log.owners.map((o) => o.who)]) : {};
     return NextResponse.json(
-      { ...log, names, priceUSD: meta?.priceUSD ?? null, logo: meta?.logo ?? null, test: TEST_JARS.has(id) },
+      { ...log, names, priceUSD: meta?.priceUSD ?? null, logo: meta?.logo ?? null, test: TEST_JARS.has(id), demo: DEMO_JARS.has(id) },
       { headers: { "cache-control": "public, s-maxage=10, stale-while-revalidate=30" } },
     );
   } catch {

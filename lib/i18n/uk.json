@@ -360,5 +360,8 @@
   "Connect wallet": "Підключити гаманець",
   "our own test": "наш власний тест",
   "Choose a wallet": "Обери гаманець",
-  "Cancel": "Скасувати"
+  "Cancel": "Скасувати",
+  "Demo jar: the builder made it so anyone can try a real chip-in. It will never be opened, so after its last day every part goes back to whoever put it in. Chip-ins from other wallets count as real use, the builder's own do not.": "Демо-банка: її зробив автор, щоб будь-хто міг спробувати справжній внесок. Її ніколи не відкриють, тому після останнього дня кожна частина повернеться тому, хто її поклав. Внески з інших гаманців рахуються як реальне використання, внески автора ні.",
+  "demo": "демо",
+  "Try a 10 cent chip-in on the demo jar": "Спробуй скинутися 10 центів у демо-банку"
 }

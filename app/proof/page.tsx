@@ -72,7 +72,7 @@ export default async function Proof() {
       deployTx={deployment.tx}
       deployBlock={String(deployment.block)}
       rows={stats.rows.map((r) => ({
-        id: r.id, title: r.title, test: r.test, recipient: nm(r.recipient), ticker: r.ticker,
+        id: r.id, title: r.title, test: r.test, demo: r.demo, recipient: nm(r.recipient), ticker: r.ticker,
         opens: fmtDate(r.unlockAt), total: fmtUsd(r.totalUSD) || "-", people: r.people, state: r.state,
       }))}
       readAt={read ? fmtDate(Math.floor(new Date(stats.at).getTime() / 1000)) : null}

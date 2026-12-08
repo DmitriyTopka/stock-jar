@@ -10,7 +10,7 @@ const STATE = ["collecting", "opened", "returned to everyone"];
 
 type Check = { ok: boolean; reason: string };
 export type ProofRow = {
-  id: string; title: string; test: boolean; recipient: string; ticker: string | null;
+  id: string; title: string; test: boolean; demo?: boolean; recipient: string; ticker: string | null;
   opens: string; total: string; people: number; state: number;
 };
 
@@ -98,7 +98,7 @@ export default function ProofView({ read, stats, blocked, normal, sanctioned, fi
       {rows.map((r) => (
         <a key={r.id} href={`/jar/${r.id}`} style={row}>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis" }}>#{r.id} {r.title}{r.test ? ` · ${t("test")}` : ""}</div>
+            <div style={{ fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis" }}>#{r.id} {r.title}{r.test ? ` · ${t("test")}` : r.demo ? ` · ${t("demo")}` : ""}</div>
             <div style={{ ...muted, fontSize: 13 }}>
               {t("for {name} · {ticker} · opens {date}", { name: r.recipient, ticker: r.ticker ?? t("unknown token"), date: r.opens })}
             </div>

@@ -334,5 +334,8 @@
   "Connect wallet": "Conectar billetera",
   "our own test": "nuestra propia prueba",
   "Choose a wallet": "Elige una billetera",
-  "Cancel": "Cancelar"
+  "Cancel": "Cancelar",
+  "Demo jar: the builder made it so anyone can try a real chip-in. It will never be opened, so after its last day every part goes back to whoever put it in. Chip-ins from other wallets count as real use, the builder's own do not.": "Bote de demostración: lo creó el autor para que cualquiera pruebe un aporte real. Nunca se abrirá, así que después de su último día cada parte vuelve a quien la puso. Los aportes de otras billeteras cuentan como uso real, los del autor no.",
+  "demo": "demo",
+  "Try a 10 cent chip-in on the demo jar": "Prueba aportar 10 centavos al bote de demostración"
 }

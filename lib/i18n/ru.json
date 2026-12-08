@@ -360,5 +360,8 @@
   "Connect wallet": "Подключить кошелёк",
   "our own test": "наш собственный тест",
   "Choose a wallet": "Выбери кошелёк",
-  "Cancel": "Отмена"
+  "Cancel": "Отмена",
+  "Demo jar: the builder made it so anyone can try a real chip-in. It will never be opened, so after its last day every part goes back to whoever put it in. Chip-ins from other wallets count as real use, the builder's own do not.": "Демо-банка: её сделал автор, чтобы любой мог попробовать настоящий взнос. Её никогда не откроют, поэтому после последнего дня каждая часть вернётся тому, кто её положил. Взносы с чужих кошельков считаются реальным использованием, взносы автора нет.",
+  "demo": "демо",
+  "Try a 10 cent chip-in on the demo jar": "Попробуй скинуться 10 центов в демо-банку"
 }

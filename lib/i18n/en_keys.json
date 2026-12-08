@@ -1475,5 +1475,8 @@
     "note": ""
   },
   "Choose a wallet",
-  "Cancel"
+  "Cancel",
+  "Demo jar: the builder made it so anyone can try a real chip-in. It will never be opened, so after its last day every part goes back to whoever put it in. Chip-ins from other wallets count as real use, the builder's own do not.",
+  "demo",
+  "Try a 10 cent chip-in on the demo jar"
 ]

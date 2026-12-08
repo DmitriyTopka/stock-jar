@@ -3,7 +3,7 @@
 
 import { unstable_cache } from "next/cache";
 import { jarLog } from "./jarLog";
-import { jarCount, readJar, stockMeta, TEST_JARS, usd, type JarData } from "./jarServer";
+import { BUILDER_WALLETS, DEMO_JARS, jarCount, readJar, stockMeta, TEST_JARS, usd, type JarData } from "./jarServer";
 
 export type JarRow = JarData & {
   title: string;
@@ -12,6 +12,8 @@ export type JarRow = JarData & {
   totalUSD: number | null;
   ticker: string | null;
   test: boolean;
+  demo: boolean;
+  outsideUSD: number;
 };
 
 export type Stats = {
@@ -41,20 +43,27 @@ async function compute(): Promise<Stats> {
       totalUSD: usd(log.owners.reduce((s, o) => s + BigInt(o.amount), 0n), meta.priceUSD),
       ticker: meta.ticker,
       test: TEST_JARS.has(String(i)),
+      demo: DEMO_JARS.has(String(i)),
+      outsideUSD: usd(log.owners.filter((o) => !BUILDER_WALLETS.has(o.who.toLowerCase())).reduce((s, o) => s + BigInt(o.amount), 0n), meta.priceUSD) ?? 0,
     });
   }
-  const real = rows.filter((r) => !r.test);
+  const real = rows.filter((r) => !r.test && !r.demo);
+  const demo = rows.filter((r) => r.demo);
   const people = new Set<string>();
   // Count distinct wallets across real jars, not per-jar sums.
   for (const r of real) {
     const log = await jarLog(BigInt(r.id));
     for (const o of log.owners) people.add(o.who.toLowerCase());
   }
+  for (const r of demo) {
+    const log = await jarLog(BigInt(r.id));
+    for (const o of log.owners) if (!BUILDER_WALLETS.has(o.who.toLowerCase())) people.add(o.who.toLowerCase());
+  }
   return {
     rows: rows.reverse(),
     realJars: real.length,
     realPeople: people.size,
-    realUSD: real.reduce((s, r) => s + (r.totalUSD ?? 0), 0),
+    realUSD: real.reduce((s, r) => s + (r.totalUSD ?? 0), 0) + demo.reduce((s, r) => s + r.outsideUSD, 0),
     opened: real.filter((r) => r.state === 1).length,
     refundedJars: real.filter((r) => r.state === 2).length,
     at: new Date().toISOString(),

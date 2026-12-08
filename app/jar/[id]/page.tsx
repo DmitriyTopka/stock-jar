@@ -108,6 +108,7 @@ export default function JarPage() {
   }, [entries, refunded, totals]);
   const [logo, setLogo] = useState<string | null>(null);
   const [isTest, setIsTest] = useState(false);
+  const [isDemo, setIsDemo] = useState(false);
   const [hasWallet, setHasWallet] = useState(true);
   const [copied, setCopied] = useState(false);
   const viewOnly = useViewOnly();
@@ -159,6 +160,7 @@ export default function JarPage() {
       setPrice(h.priceUSD ?? null);
       setLogo(h.logo ?? null);
       setIsTest(Boolean(h.test));
+      setIsDemo(Boolean(h.demo));
       setTotals(new Map((h.owners as { who: string; amount: string }[]).map((o) => [o.who.toLowerCase(), BigInt(o.amount)])));
     }
     setEligible((await pub.readContract({ address: JAR_ADDRESS, abi: JAR_ABI, functionName: "isEligible", args: [id, j.recipient] })) as boolean);
@@ -553,6 +555,11 @@ export default function JarPage() {
             verified: <a href={`${BASESCAN}${JAR_ADDRESS}#code`} target="_blank" rel="noreferrer">{t("open source and verified on Basescan")}</a>,
             proof: <a href="/proof">{t("How we prove it")}</a>,
           })}
+        </p>
+      )}
+      {isDemo && (
+        <p style={{ ...small, fontSize: 13, marginTop: 12 }}>
+          {t("Demo jar: the builder made it so anyone can try a real chip-in. It will never be opened, so after its last day every part goes back to whoever put it in. Chip-ins from other wallets count as real use, the builder's own do not.")}
         </p>
       )}
       {isTest && (
