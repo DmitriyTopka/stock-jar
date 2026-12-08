@@ -67,9 +67,17 @@ export const jarStats = unstable_cache(compute, ["jar-stats-v2"], { revalidate: 
 // a quiet hour the first visitor saw numbers hours old (08.12: "Read at 7:38"
 // at 15:00 UTC). For /proof, read the chain again when the copy is over five
 // minutes old, and fall back to the old copy only if that read fails.
+// One forced read at a time per server instance, and at most one a minute, so
+// a burst of visits cannot multiply RPC calls.
 const FRESH_MS = 5 * 60_000;
+let inflight: Promise<Stats> | null = null;
+let last: { at: number; stats: Stats } | null = null;
 export async function freshJarStats(): Promise<Stats> {
   const s = await jarStats();
   if (Date.now() - Date.parse(s.at) < FRESH_MS) return s;
-  return compute().catch(() => s);
+  if (last && Date.now() - last.at < 60_000) return last.stats;
+  inflight ??= compute()
+    .then((r) => { last = { at: Date.now(), stats: r }; return r; })
+    .finally(() => { inflight = null; });
+  return inflight.catch(() => { last = { at: Date.now(), stats: s }; return s; });
 }
