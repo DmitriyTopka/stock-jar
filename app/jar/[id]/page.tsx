@@ -122,7 +122,9 @@ export default function JarPage() {
       total: raw[6] as bigint, state: Number(raw[7]),
     };
     if (j.token === "0x0000000000000000000000000000000000000000") { setMissing(true); return; }
-    setJar(j);
+    // A jar's state only moves forward (collecting, then opened or refunding),
+    // so a lagging RPC node must not roll the page back after a confirmed tx.
+    setJar((prev) => (prev && prev.state > j.state ? { ...j, state: prev.state } : j));
     const block = await pub.getBlock();
     setNow(block.timestamp);
 
@@ -175,6 +177,20 @@ export default function JarPage() {
   }
 
   async function wait(h: `0x${string}`) { await pub!.waitForTransactionReceipt({ hash: h }); }
+
+  // Public RPCs sit behind load balancers, so a read right after a receipt can
+  // land on a node that has not seen that block yet. Ask again for up to 15 s
+  // before deciding nothing changed. Seen live on 08.12: a purchase that did
+  // arrive was reported as missing, and an opened jar still offered "Open".
+  async function settle<T>(read: () => Promise<T>, ok: (v: T) => boolean, tries = 15): Promise<T> {
+    let v = await read();
+    for (let i = 1; i < tries && !ok(v); i++) {
+      await new Promise((r) => setTimeout(r, 1000));
+      v = await read();
+    }
+    return v;
+  }
+  const readState = async () => Number(((await pub!.readContract({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "jars", args: [id] })) as readonly unknown[])[7]);
 
   async function putIn(value: bigint) {
     if (!jar || !address || !pub) return;
@@ -236,7 +252,10 @@ export default function JarPage() {
     await wait(await attributed.sendRaw({
       to: q.tx.to, data: q.tx.data, value: BigInt(q.tx.value ?? "0"),
     }));
-    const after = (await pub.readContract({ address: jar.token, abi: ERC20_ABI, functionName: "balanceOf", args: [address] })) as bigint;
+    const after = await settle(
+      async () => (await pub.readContract({ address: jar.token, abi: ERC20_ABI, functionName: "balanceOf", args: [address] })) as bigint,
+      (b) => b > before,
+    );
     const got = after - before;
     if (got <= 0n) throw new Error(t("The purchase did not arrive. Nothing was put in the jar."));
     await putIn(got);
@@ -244,10 +263,12 @@ export default function JarPage() {
 
   const openJar = () => run(t("Opening…"), async () => {
     await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "open", args: [id] }));
+    if ((await settle(readState, (st) => st === 1)) === 1) setJar((p) => (p ? { ...p, state: 1 } : p));
   }, t("Opened. Everything in the jar is now in your wallet."));
 
   const enableRefunds = () => run(t("Switching the jar to returns…"), async () => {
     await wait(await send({ address: JAR_ADDRESS as `0x${string}`, abi: JAR_ABI, functionName: "enableRefunds", args: [id] }));
+    if ((await settle(readState, (st) => st === 2)) === 2) setJar((p) => (p ? { ...p, state: 2 } : p));
   }, t("The jar now returns every part to the person who put it in."));
 
   const refundOne = (who: `0x${string}`) => run(t("Returning…"), async () => {
