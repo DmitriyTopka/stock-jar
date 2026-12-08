@@ -328,5 +328,8 @@
   "You pay in ETH on Base. The page buys {stock} stock and puts it in the jar.": "Pagas en ETH en Base. La página compra acciones de {stock} y las pone en el bote.",
   "no one yet": "todavía nadie",
   "Instead of cash in an envelope, friends chip in from 10 cents. One jar fills with real stock, and the person you love opens it on their day.": "En lugar de dinero en un sobre, los amigos aportan desde 10 centavos. Un frasco se llena de acciones reales y la persona que quieres lo abre en su día.",
-  "Each friend needs a wallet on Base with a few dollars of ETH. Not available to people in the United States.": "Cada amigo necesita una billetera en Base con unos pocos dólares en ETH. No disponible para personas en Estados Unidos."
+  "Each friend needs a wallet on Base with a few dollars of ETH. Not available to people in the United States.": "Cada amigo necesita una billetera en Base con unos pocos dólares en ETH. No disponible para personas en Estados Unidos.",
+  "Nobody opened this jar by its last day, so every part goes back to whoever put it in. Nobody else can take it.": "Nadie abrió este bote antes de su último día, así que cada parte vuelve a quien la puso. Nadie más puede llevársela.",
+  "Connect wallet to take your part back": "Conectar billetera para recuperar tu parte",
+  "Connect wallet": "Conectar billetera"
 }

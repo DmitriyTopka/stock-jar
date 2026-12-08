@@ -354,5 +354,8 @@
   "You pay in ETH on Base. The page buys {stock} stock and puts it in the jar.": "Оплата в ETH на Base. Сторінка сама купить акції {stock} і покладе їх у банку.",
   "no one yet": "поки нікого",
   "Instead of cash in an envelope, friends chip in from 10 cents. One jar fills with real stock, and the person you love opens it on their day.": "Замість грошей у конверті друзі скидаються від 10 центів. Банка наповнюється справжніми акціями, а близька людина відкриває її у свій день.",
-  "Each friend needs a wallet on Base with a few dollars of ETH. Not available to people in the United States.": "Кожному другові потрібен гаманець на Base і кілька доларів в ETH. Недоступно для жителів США."
+  "Each friend needs a wallet on Base with a few dollars of ETH. Not available to people in the United States.": "Кожному другові потрібен гаманець на Base і кілька доларів в ETH. Недоступно для жителів США.",
+  "Nobody opened this jar by its last day, so every part goes back to whoever put it in. Nobody else can take it.": "Банку не відкрили до останнього дня, тому кожна частина повертається тому, хто її поклав. Ніхто інший її не забере.",
+  "Connect wallet to take your part back": "Підключити гаманець і забрати свою частину",
+  "Connect wallet": "Підключити гаманець"
 }

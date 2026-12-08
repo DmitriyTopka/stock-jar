@@ -301,6 +301,7 @@ export default function JarPage() {
   const expired = now >= jar.expiresAt;
   const canOpen = state === "Collecting" && !beforeUnlock && !expired && jar.total > 0n;
   const stuck = state === "Collecting" && (expired || !eligible);
+  const canChip = state === "Collecting" && beforeUnlock && !expired && eligible;
   const pending = [...owners.keys()].filter((w) => !refunded.has(w));
   const link = typeof window !== "undefined" ? window.location.href : "";
   const busy = !!step;
@@ -390,7 +391,7 @@ export default function JarPage() {
         )}
       </dl>
       {state === "Opened" && <p style={{ ...small, fontSize: 17, margin: "16px 0 0" }}>{t("Opened by {name}. The stock is theirs now.", { name: nm(jar.recipient) })}</p>}
-      {state === "Refunding" && <p style={{ ...small, fontSize: 17, margin: "16px 0 0" }}>{t("This jar could not reach its recipient, so every part goes back to whoever put it in. Nobody else can take it.")}</p>}
+      {state === "Refunding" && <p style={{ ...small, fontSize: 17, margin: "16px 0 0" }}>{expired ? t("Nobody opened this jar by its last day, so every part goes back to whoever put it in. Nobody else can take it.") : t("This jar could not reach its recipient, so every part goes back to whoever put it in. Nobody else can take it.")}</p>}
       {state === "Collecting" && !eligible && <p style={{ ...small, color: "var(--gold)" }}>{t("The stock's own rules no longer allow sending it to this recipient.")}</p>}
 
       <div id="act" style={{ scrollMarginTop: 80 }} />
@@ -404,13 +405,15 @@ export default function JarPage() {
         )
       ) : !isConnected ? (
         <section style={{ ...card, marginTop: 24 }}>
-          {state === "Collecting" && beforeUnlock && eligible && (
+          {canChip && (
             <>
               <h2 style={h2}>{t("Chip in")}</h2>
               <p style={{ ...small, margin: "0 0 18px" }}>{t("You pay in ETH on Base. The page buys {stock} stock and puts it in the jar.", { stock: stock.label })}</p>
             </>
           )}
-          {hasWallet ? (
+          {!canChip ? (
+            state !== "Opened" && <button onClick={() => connect({ connector: connectors[0] })} style={btn}>{state === "Refunding" ? t("Connect wallet to take your part back") : t("Connect wallet")}</button>
+          ) : hasWallet ? (
             <button onClick={() => connect({ connector: connectors[0] })} style={btn}>{t("Connect wallet to chip in")}</button>
           ) : (
             <>
@@ -418,10 +421,10 @@ export default function JarPage() {
               <button onClick={() => connect({ connector: connectors[0] })} className="sj-textlink" style={{ background: "none", border: 0, marginLeft: 18, cursor: "pointer", font: "inherit", fontWeight: 600 }}>{t("Use another wallet")}</button>
             </>
           )}
-          {!(state === "Collecting" && owners.size <= 1) && <button onClick={copy} style={{ ...pillBtn, marginLeft: 8 }}>{copied ? t("Link copied") : t("Copy link")}</button>}
-          <p style={{ ...small, fontSize: 13, margin: "14px 0 0" }}>
+          {!(canChip && owners.size <= 1) && <button onClick={copy} style={{ ...pillBtn, marginLeft: state === "Opened" ? 0 : 8 }}>{copied ? t("Link copied") : t("Copy link")}</button>}
+          {canChip && <p style={{ ...small, fontSize: 13, margin: "14px 0 0" }}>
             {t("Two taps in your wallet: buy the stock, then put it in the jar. It stays yours until the jar is opened.")}
-          </p>
+          </p>}
           {state === "Collecting" && (
             <details style={{ marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--line)" }}>
               <summary style={{ cursor: "pointer", fontWeight: 600 }}>{t("Is this jar for you?")}</summary>

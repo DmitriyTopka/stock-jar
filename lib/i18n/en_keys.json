@@ -1453,5 +1453,20 @@
     "key": "Each friend needs a wallet on Base with a few dollars of ETH. Not available to people in the United States.",
     "where": "jar home /jar, hero",
     "note": "honest line under the buttons"
+  },
+  {
+    "key": "Nobody opened this jar by its last day, so every part goes back to whoever put it in. Nobody else can take it.",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Connect wallet to take your part back",
+    "where": "jar page /jar/[id]",
+    "note": ""
+  },
+  {
+    "key": "Connect wallet",
+    "where": "jar page /jar/[id]",
+    "note": ""
   }
 ]
